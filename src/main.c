@@ -12,11 +12,67 @@
 #include "settings.h"
 #include "updater.h"
 
+#define WM_APP_FLUSH_DONE (WM_APP + 13)
+
 static AppConfig g_cfg;
 static BOOL g_isElevated = FALSE;
 static DWORD g_lastAutoCleanTick = 0;
 static BOOL g_flushOnStart = FALSE;
 static BOOL g_startHiddenFromTray = FALSE;
+static UINT g_wmTaskbarCreated = 0;
+static BOOL g_trayInitialized = FALSE;
+static volatile LONG g_flushBusy = 0;
+
+typedef struct _FlushThreadParam {
+    HWND hwnd;
+    DWORD flags;
+    BOOL interactive;
+    BOOL fromTray;
+    WCHAR whitelist[512];
+} FlushThreadParam;
+
+static DWORD WINAPI FlushWorkerThread(LPVOID lpParam)
+{
+    FlushThreadParam *p = (FlushThreadParam *)lpParam;
+    FlushResult *res = (FlushResult *)malloc(sizeof(FlushResult));
+
+    if (!p)
+    {
+        if (res) free(res);
+        InterlockedExchange(&g_flushBusy, 0);
+        return 0;
+    }
+
+    if (res)
+    {
+        ZeroMemory(res, sizeof(*res));
+        if (!g_isElevated && (p->interactive || p->fromTray))
+        {
+            MemSnapshot beforeSnap, afterSnap;
+            GetMemorySnapshot(&beforeSnap);
+            if (RunElevatedFlushWorker(p->hwnd, p->flags) && GetMemorySnapshot(&afterSnap))
+            {
+                res->beforeUsed = beforeSnap.physUsed;
+                res->afterUsed = afterSnap.physUsed;
+                res->freedBytes = (LONGLONG)beforeSnap.physUsed - (LONGLONG)afterSnap.physUsed;
+                res->beforePercent = beforeSnap.loadPercent;
+                res->afterPercent = afterSnap.loadPercent;
+            }
+        }
+        else
+        {
+            FlushMemoryEx(p->flags, p->whitelist, res);
+        }
+    }
+
+    if (!IsWindow(p->hwnd) || !PostMessageW(p->hwnd, WM_APP_FLUSH_DONE, 0, (LPARAM)res))
+    {
+        if (res) free(res);
+        InterlockedExchange(&g_flushBusy, 0);
+    }
+    free(p);
+    return 0;
+}
 
 static void ApplyAlwaysOnTop(HWND hwnd)
 {
@@ -25,9 +81,9 @@ static void ApplyAlwaysOnTop(HWND hwnd)
 
 static void PerformFlushFlags(HWND hwnd, DWORD flags, BOOL interactive, BOOL fromTray)
 {
-    FlushResult res;
-    MemSnapshot snap;
-    WCHAR msg[256], freedStr[32];
+    FlushThreadParam *p;
+    HANDLE hThread;
+    HWND hBtn;
 
     if (flags == 0)
     {
@@ -46,49 +102,35 @@ static void PerformFlushFlags(HWND hwnd, DWORD flags, BOOL interactive, BOOL fro
         }
     }
 
-    if (!g_isElevated && (interactive || fromTray))
+    if (InterlockedCompareExchange(&g_flushBusy, 1, 0) != 0)
+        return;
+
+    p = (FlushThreadParam *)malloc(sizeof(FlushThreadParam));
+    if (!p)
     {
-        MemSnapshot beforeSnap, afterSnap;
-        ZeroMemory(&res, sizeof(res));
-        GetMemorySnapshot(&beforeSnap);
-        if (!RunElevatedFlushWorker(hwnd, flags))
-        {
-            return;
-        }
-        if (GetMemorySnapshot(&afterSnap))
-        {
-            res.beforeUsed = beforeSnap.physUsed;
-            res.afterUsed = afterSnap.physUsed;
-            res.freedBytes = (LONGLONG)beforeSnap.physUsed - (LONGLONG)afterSnap.physUsed;
-            res.beforePercent = beforeSnap.loadPercent;
-            res.afterPercent = afterSnap.loadPercent;
-        }
+        InterlockedExchange(&g_flushBusy, 0);
+        return;
+    }
+    p->hwnd = hwnd;
+    p->flags = flags;
+    p->interactive = interactive;
+    p->fromTray = fromTray;
+    wcsncpy(p->whitelist, g_cfg.whitelist, 511);
+    p->whitelist[511] = L'\0';
+
+    hBtn = GetDlgItem(hwnd, IDC_BTN_FLUSH);
+    if (hBtn) EnableWindow(hBtn, FALSE);
+
+    hThread = CreateThread(NULL, 0, FlushWorkerThread, p, 0, NULL);
+    if (hThread)
+    {
+        CloseHandle(hThread);
     }
     else
     {
-        FlushMemoryEx(flags, g_cfg.whitelist, &res);
-    }
-
-    if (GetMemorySnapshot(&snap))
-    {
-        UI_UpdateMemoryStats(&snap, &g_cfg);
-        UpdateTrayIcon(hwnd, snap.loadPercent, snap.physUsed, snap.physTotal, &g_cfg);
-    }
-
-    if (g_cfg.showBalloon)
-    {
-        if (res.freedBytes > 0)
-        {
-            FormatBytesW((ULONGLONG)res.freedBytes, freedStr, 32);
-            _snwprintf(msg, 256, I18N_Get(STR_BALLOON_FREED), freedStr, res.beforePercent, res.afterPercent);
-            msg[255] = L'\0';
-        }
-        else
-        {
-            wcsncpy(msg, I18N_Get(STR_BALLOON_DONE), 255);
-            msg[255] = L'\0';
-        }
-        ShowTrayBalloon(hwnd, L"MemLess", msg);
+        if (hBtn) EnableWindow(hBtn, TRUE);
+        free(p);
+        InterlockedExchange(&g_flushBusy, 0);
     }
 }
 
@@ -202,10 +244,26 @@ static void ToggleFlushFlagFromTray(HWND hwnd, DWORD flag)
 
 static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
+    if (g_wmTaskbarCreated != 0 && msg == g_wmTaskbarCreated)
+    {
+        MemSnapshot snap;
+        if (GetMemorySnapshot(&snap))
+        {
+            g_trayInitialized = InitTrayIcon(hwnd, snap.loadPercent, &g_cfg);
+            UpdateTrayIcon(hwnd, snap.loadPercent, snap.physUsed, snap.physTotal, &g_cfg);
+        }
+        else
+        {
+            g_trayInitialized = InitTrayIcon(hwnd, 0, &g_cfg);
+        }
+        return 0;
+    }
+
     switch (msg)
     {
     case WM_CREATE: {
         MemSnapshot snap;
+        g_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
         ApplySquareWindowCorners(hwnd);
         g_isElevated = IsProcessElevated();
         if (g_isElevated)
@@ -224,12 +282,12 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         if (GetMemorySnapshot(&snap))
         {
             UI_UpdateMemoryStats(&snap, &g_cfg);
-            InitTrayIcon(hwnd, snap.loadPercent, &g_cfg);
+            g_trayInitialized = InitTrayIcon(hwnd, snap.loadPercent, &g_cfg);
             UpdateTrayIcon(hwnd, snap.loadPercent, snap.physUsed, snap.physTotal, &g_cfg);
         }
         else
         {
-            InitTrayIcon(hwnd, 0, &g_cfg);
+            g_trayInitialized = InitTrayIcon(hwnd, 0, &g_cfg);
         }
 
         SetTimer(hwnd, IDT_REFRESH_TIMER, 1000, NULL);
@@ -246,8 +304,41 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         return 0;
     }
 
-    case WM_APP_UPDATE_FOUND:
+    case WM_APP_FLUSH_DONE:
     {
+        FlushResult *res = (FlushResult *)lParam;
+        MemSnapshot snap;
+        HWND hBtn = GetDlgItem(hwnd, IDC_BTN_FLUSH);
+        if (hBtn) EnableWindow(hBtn, TRUE);
+
+        if (GetMemorySnapshot(&snap))
+        {
+            UI_UpdateMemoryStats(&snap, &g_cfg);
+            UpdateTrayIcon(hwnd, snap.loadPercent, snap.physUsed, snap.physTotal, &g_cfg);
+        }
+
+        if (res && g_cfg.showBalloon)
+        {
+            WCHAR msg[256], freedStr[32];
+            if (res->freedBytes > 0)
+            {
+                FormatBytesW((ULONGLONG)res->freedBytes, freedStr, 32);
+                _snwprintf(msg, 256, I18N_Get(STR_BALLOON_FREED), freedStr, res->beforePercent, res->afterPercent);
+                msg[255] = L'\0';
+            }
+            else
+            {
+                wcsncpy(msg, I18N_Get(STR_BALLOON_DONE), 255);
+                msg[255] = L'\0';
+            }
+            ShowTrayBalloon(hwnd, L"MemLess", msg);
+        }
+        if (res) free(res);
+        InterlockedExchange(&g_flushBusy, 0);
+        return 0;
+    }
+
+    case WM_APP_UPDATE_FOUND: {
         WCHAR *wtag = (WCHAR *)lParam;
         if (wtag)
         {
@@ -256,8 +347,8 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             msg[255] = L'\0';
             if (MessageBoxW(hwnd, msg, I18N_Get(STR_UPDATE_TITLE), MB_YESNO | MB_ICONINFORMATION) == IDYES)
             {
-                ShellExecuteW(hwnd, L"open", L"https://github.com/nimidz/memless/releases/latest",
-                              NULL, NULL, SW_SHOWNORMAL);
+                ShellExecuteW(hwnd, L"open", L"https://github.com/nimidz/memless/releases/latest", NULL, NULL,
+                              SW_SHOWNORMAL);
             }
             free(wtag);
         }
@@ -286,6 +377,8 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             MemSnapshot snap;
             if (GetMemorySnapshot(&snap))
             {
+                if (!g_trayInitialized)
+                    g_trayInitialized = InitTrayIcon(hwnd, snap.loadPercent, &g_cfg);
                 UI_UpdateMemoryStats(&snap, &g_cfg);
                 UpdateTrayIcon(hwnd, snap.loadPercent, snap.physUsed, snap.physTotal, &g_cfg);
 
@@ -613,18 +706,22 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
                 const WCHAR *p = portArg + 10;
                 WCHAR dirBuf[MAX_PATH] = {0};
                 int j = 0;
-                while (*p == L' ') p++;
+                while (*p == L' ')
+                    p++;
                 if (*p == L'\"')
                 {
                     p++;
-                    while (*p && *p != L'\"' && j < MAX_PATH - 1) dirBuf[j++] = *p++;
+                    while (*p && *p != L'\"' && j < MAX_PATH - 1)
+                        dirBuf[j++] = *p++;
                 }
                 else
                 {
-                    while (*p && *p != L' ' && j < MAX_PATH - 1) dirBuf[j++] = *p++;
+                    while (*p && *p != L' ' && j < MAX_PATH - 1)
+                        dirBuf[j++] = *p++;
                 }
                 dirBuf[j] = L'\0';
-                if (dirBuf[0]) SetPortableMode(dirBuf);
+                if (dirBuf[0])
+                    SetPortableMode(dirBuf);
             }
         }
     }

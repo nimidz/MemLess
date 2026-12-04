@@ -6,6 +6,7 @@
 #include "installer.h"
 #include "cab_extract.h"
 #include "../src/i18n.h"
+#include "../src/task_sched.h"
 
 #define MEMLESS_VERSION_STRW L"1.0.0"
 
@@ -418,7 +419,7 @@ static void PerformFinishActions(HWND hwnd)
     WritePrivateProfileStringW(L"General", L"StartWithWindows", bAutoStart ? L"1" : L"0", iniPath);
     WritePrivateProfileStringW(NULL, NULL, NULL, iniPath);
 
-    RunHiddenCmdW(L"schtasks.exe /Delete /TN \"MemLessAdmin\" /F");
+    TaskSched_RunHidden(L"schtasks.exe /Delete /TN \"MemLessAdmin\" /F");
     {
         HKEY hRun;
         if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_WRITE,
@@ -429,18 +430,9 @@ static void PerformFinishActions(HWND hwnd)
         }
     }
     if (bAutoStart)
-    {
-        WCHAR cmd[MAX_PATH + 160];
-        _snwprintf_s(
-            cmd, MAX_PATH + 160, _TRUNCATE,
-            L"schtasks.exe /Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONLOGON /RL HIGHEST /F",
-            g_installedExe);
-        RunHiddenCmdW(cmd);
-    }
+        TaskSched_CreateOnLogon(g_installedExe);
     else
-    {
-        RunHiddenCmdW(L"schtasks.exe /Delete /TN \"MemLess\" /F");
-    }
+        TaskSched_Delete();
 
     if (bDesktop)
     {

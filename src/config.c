@@ -1,6 +1,7 @@
 #include "config.h"
 #include "memory.h"
 #include "resource.h"
+#include "task_sched.h"
 #include <commctrl.h>
 #include <shlobj.h>
 #include <stdio.h>
@@ -134,7 +135,8 @@ void LoadAppConfig(AppConfig *cfg)
     if (cfg->autoCleanIntervalMin < 1)
         cfg->autoCleanIntervalMin = 1;
 
-    cfg->startWithWindows = g_isPortable ? FALSE : (GetPrivateProfileIntW(L"General", L"StartWithWindows", def.startWithWindows, ini) != 0);
+    cfg->startWithWindows =
+        g_isPortable ? FALSE : (GetPrivateProfileIntW(L"General", L"StartWithWindows", def.startWithWindows, ini) != 0);
     cfg->startMinimized = GetPrivateProfileIntW(L"General", L"StartMinimized", def.startMinimized, ini) != 0;
     cfg->alwaysOnTop = GetPrivateProfileIntW(L"General", L"AlwaysOnTop", def.alwaysOnTop, ini) != 0;
     cfg->showBalloon = GetPrivateProfileIntW(L"General", L"ShowBalloon", def.showBalloon, ini) != 0;
@@ -152,8 +154,10 @@ void LoadAppConfig(AppConfig *cfg)
     cfg->trayCritColor = (COLORREF)GetPrivateProfileIntW(L"Tray", L"CritColor", (INT)def.trayCritColor, ini);
     GetPrivateProfileStringW(L"Tray", L"FontName", def.trayFontName, cfg->trayFontName, LF_FACESIZE, ini);
     cfg->trayFontSize = (int)GetPrivateProfileIntW(L"Tray", L"FontSize", def.trayFontSize, ini);
-    if (cfg->trayFontSize < 6) cfg->trayFontSize = 6;
-    if (cfg->trayFontSize > 16) cfg->trayFontSize = 16;
+    if (cfg->trayFontSize < 6)
+        cfg->trayFontSize = 6;
+    if (cfg->trayFontSize > 16)
+        cfg->trayFontSize = 16;
     cfg->trayFontBold = GetPrivateProfileIntW(L"Tray", L"FontBold", def.trayFontBold, ini) != 0;
     cfg->trayIconStyle = (int)GetPrivateProfileIntW(L"Tray", L"IconStyle", def.trayIconStyle, ini);
     cfg->trayLeftClick = (int)GetPrivateProfileIntW(L"Tray", L"LeftClick", def.trayLeftClick, ini);
@@ -218,54 +222,13 @@ void SaveAppConfig(const AppConfig *cfg)
     WritePrivateProfileStringW(NULL, NULL, NULL, ini);
 }
 
-static BOOL RunHiddenCmd(LPWSTR cmdLine)
-{
-    STARTUPINFOW si;
-    PROCESS_INFORMATION pi;
-    DWORD exitCode = 1;
-
-    ZeroMemory(&si, sizeof(si));
-    si.cb = sizeof(si);
-    si.dwFlags = STARTF_USESHOWWINDOW;
-    si.wShowWindow = SW_HIDE;
-    ZeroMemory(&pi, sizeof(pi));
-
-    if (!CreateProcessW(NULL, cmdLine, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi))
-    {
-        return FALSE;
-    }
-    WaitForSingleObject(pi.hProcess, 5000);
-    GetExitCodeProcess(pi.hProcess, &exitCode);
-    CloseHandle(pi.hProcess);
-    CloseHandle(pi.hThread);
-    return (exitCode == 0);
-}
-
 BOOL SetStartWithWindows(BOOL enable)
 {
     HKEY hKey = NULL;
     WCHAR rawPath[MAX_PATH];
-    WCHAR cmd[MAX_PATH + 160];
 
     GetModuleFileNameW(NULL, rawPath, MAX_PATH);
 
-    wcscpy(cmd, L"schtasks.exe /Delete /TN \"MemLessAdmin\" /F");
-    RunHiddenCmd(cmd);
-
-    if (!enable)
-    {
-        wcscpy(cmd, L"schtasks.exe /Delete /TN \"MemLess\" /F");
-        RunHiddenCmd(cmd);
-        if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_SET_VALUE,
-                          &hKey) == ERROR_SUCCESS)
-        {
-            RegDeleteValueW(hKey, L"MemLess");
-            RegCloseKey(hKey);
-        }
-        return TRUE;
-    }
-
-    /* Remove any HKCU Run entry because Windows blocks requireAdministrator apps in Run on boot */
     if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_SET_VALUE,
                       &hKey) == ERROR_SUCCESS)
     {
@@ -273,11 +236,14 @@ BOOL SetStartWithWindows(BOOL enable)
         RegCloseKey(hKey);
     }
 
-    _snwprintf(cmd, MAX_PATH + 160,
-               L"schtasks.exe /Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONLOGON /RL HIGHEST /F",
-               rawPath);
-    cmd[MAX_PATH + 159] = L'\0';
-    return RunHiddenCmd(cmd);
+    if (!enable)
+    {
+        TaskSched_Delete();
+        return TRUE;
+    }
+
+    TaskSched_RunHidden(L"schtasks.exe /Delete /TN \"MemLessAdmin\" /F");
+    return TaskSched_CreateOnLogon(rawPath);
 }
 
 void ApplyGlobalHotkey(HWND hwnd, BOOL enable, DWORD hotkeyCode)
