@@ -26,4 +26,8 @@
 #define IDC_P2_CHK_DESKTOP      4204
 #define IDC_P2_CHK_STARTMENU    4205
 
+/* Page 3: Installing Progress */
+#define IDC_P3_STATUS           4301
+#define IDC_P3_PROGRESS         4302
+
 #endif /* INSTALLER_H */
