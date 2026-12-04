@@ -1,4 +1,4 @@
-﻿#ifndef CONFIG_H
+#ifndef CONFIG_H
 #define CONFIG_H
 
 #include <windows.h>
@@ -29,6 +29,7 @@ typedef struct _AppConfig {
     BOOL  showBalloon;
     BOOL  confirmBeforeClean;
     BOOL  pauseOnFullscreen;
+    BOOL  checkUpdates;
 
     BOOL  hotkeyEnabled;
     DWORD hotkeyCode; /* LOBYTE: virtual key, HIBYTE: HOTKEYF_* */
@@ -48,6 +49,7 @@ typedef struct _AppConfig {
     BOOL  overviewExpanded;
 
     WCHAR whitelist[512];
+    WCHAR language[48];
 } AppConfig;
 
 /**

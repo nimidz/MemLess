@@ -1,4 +1,4 @@
-﻿#include "config.h"
+#include "config.h"
 #include "memory.h"
 #include "resource.h"
 #include <commctrl.h>
@@ -40,6 +40,7 @@ void ResetAppConfigDefaults(AppConfig *cfg)
     cfg->showBalloon = TRUE;
     cfg->confirmBeforeClean = FALSE;
     cfg->pauseOnFullscreen = TRUE;
+    cfg->checkUpdates = TRUE;
 
     cfg->hotkeyEnabled = FALSE;
     cfg->hotkeyCode = MAKEWORD('F', HOTKEYF_CONTROL | HOTKEYF_ALT);
@@ -59,6 +60,8 @@ void ResetAppConfigDefaults(AppConfig *cfg)
     cfg->autoRefreshProcesses = TRUE;
     cfg->overviewExpanded = TRUE;
     cfg->whitelist[0] = L'\0';
+    wcsncpy(cfg->language, L"English", 47);
+    cfg->language[47] = L'\0';
 }
 
 void LoadAppConfig(AppConfig *cfg)
@@ -98,6 +101,7 @@ void LoadAppConfig(AppConfig *cfg)
     cfg->showBalloon = GetPrivateProfileIntW(L"General", L"ShowBalloon", def.showBalloon, ini) != 0;
     cfg->confirmBeforeClean = GetPrivateProfileIntW(L"General", L"ConfirmClean", def.confirmBeforeClean, ini) != 0;
     cfg->pauseOnFullscreen = GetPrivateProfileIntW(L"General", L"PauseOnFullscreen", def.pauseOnFullscreen, ini) != 0;
+    cfg->checkUpdates = GetPrivateProfileIntW(L"General", L"CheckUpdates", def.checkUpdates, ini) != 0;
 
     cfg->hotkeyEnabled = GetPrivateProfileIntW(L"General", L"HotkeyEnabled", def.hotkeyEnabled, ini) != 0;
     cfg->hotkeyCode = (DWORD)GetPrivateProfileIntW(L"General", L"HotkeyCode", (INT)def.hotkeyCode, ini);
@@ -120,6 +124,7 @@ void LoadAppConfig(AppConfig *cfg)
     cfg->overviewExpanded = GetPrivateProfileIntW(L"General", L"OverviewExpanded", def.overviewExpanded, ini) != 0;
 
     GetPrivateProfileStringW(L"Flush", L"Whitelist", L"", cfg->whitelist, 512, ini);
+    GetPrivateProfileStringW(L"General", L"Language", def.language, cfg->language, 48, ini);
 }
 
 static void WriteIntIni(LPCWSTR section, LPCWSTR key, DWORD val, LPCWSTR ini)
@@ -154,10 +159,12 @@ void SaveAppConfig(const AppConfig *cfg)
     WriteIntIni(L"General", L"ShowBalloon", cfg->showBalloon ? 1 : 0, ini);
     WriteIntIni(L"General", L"ConfirmClean", cfg->confirmBeforeClean ? 1 : 0, ini);
     WriteIntIni(L"General", L"PauseOnFullscreen", cfg->pauseOnFullscreen ? 1 : 0, ini);
+    WriteIntIni(L"General", L"CheckUpdates", cfg->checkUpdates ? 1 : 0, ini);
     WriteIntIni(L"General", L"HotkeyEnabled", cfg->hotkeyEnabled ? 1 : 0, ini);
     WriteIntIni(L"General", L"HotkeyCode", cfg->hotkeyCode, ini);
     WriteIntIni(L"General", L"AutoRefreshProcesses", cfg->autoRefreshProcesses ? 1 : 0, ini);
     WriteIntIni(L"General", L"OverviewExpanded", cfg->overviewExpanded ? 1 : 0, ini);
+    WritePrivateProfileStringW(L"General", L"Language", cfg->language, ini);
 
     WriteIntIni(L"Tray", L"WarnPercent", cfg->trayWarnPercent, ini);
     WriteIntIni(L"Tray", L"CritPercent", cfg->trayCritPercent, ini);

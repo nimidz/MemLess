@@ -1,5 +1,6 @@
 #include "settings.h"
 #include "benchmark.h"
+#include "i18n.h"
 #include "memory.h"
 #include "resource.h"
 #include <commctrl.h>
@@ -172,6 +173,8 @@ void Settings_SyncFromConfig(HWND hwndParent, const AppConfig *cfg)
     CheckDlgButton(p2, IDC_SET_CHK_CONFIRM,       cfg->confirmBeforeClean ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_TOPMOST,       cfg->alwaysOnTop ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_BALLOON,       cfg->showBalloon ? BST_CHECKED : BST_UNCHECKED);
+    CheckDlgButton(p2, IDC_SET_CHK_UPDATE,        cfg->checkUpdates ? BST_CHECKED : BST_UNCHECKED);
+    SendDlgItemMessageW(p2, IDC_SET_COMBO_LANG, CB_SETCURSEL, I18N_FindLanguage(cfg->language), 0);
 
     /* Panel 3: Tray */
     SendDlgItemMessageW(p3, IDC_SET_COMBO_TRAYSTYLE, CB_SETCURSEL,
@@ -248,6 +251,10 @@ static void ReadFromUI(AppConfig *cfg)
     cfg->confirmBeforeClean    = (IsDlgButtonChecked(p2, IDC_SET_CHK_CONFIRM) == BST_CHECKED);
     cfg->alwaysOnTop           = (IsDlgButtonChecked(p2, IDC_SET_CHK_TOPMOST) == BST_CHECKED);
     cfg->showBalloon           = (IsDlgButtonChecked(p2, IDC_SET_CHK_BALLOON) == BST_CHECKED);
+    cfg->checkUpdates          = (IsDlgButtonChecked(p2, IDC_SET_CHK_UPDATE) == BST_CHECKED);
+    val = (int)SendDlgItemMessageW(p2, IDC_SET_COMBO_LANG, CB_GETCURSEL, 0, 0);
+    wcsncpy(cfg->language, I18N_GetLanguageName(val), 47);
+    cfg->language[47] = L'\0';
 
     val = (int)SendDlgItemMessageW(p3, IDC_SET_SPIN_WARN, UDM_GETPOS32, 0, 0);
     if (val < 10) val = 10;
@@ -283,13 +290,16 @@ static void ReadFromUI(AppConfig *cfg)
 
 static void PopulateClickCombo(HWND hCombo, BOOL includeMenu)
 {
-    int i;
+    int sel = (int)SendMessageW(hCombo, CB_GETCURSEL, 0, 0);
+    if (sel < 0) sel = 0;
+    SendMessageW(hCombo, CB_RESETCONTENT, 0, 0);
     if (includeMenu) {
         SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Context menu");
     }
-    for (i = 0; i < (int)(sizeof(kTrayClickNames)/sizeof(kTrayClickNames[0])); i++) {
-        SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)kTrayClickNames[i]);
-    }
+    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_CLICK_OPEN));
+    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_CLICK_FLUSH));
+    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_CLICK_NONE));
+    SendMessageW(hCombo, CB_SETCURSEL, sel, 0);
 }
 
 void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, const AppConfig *cfg)
@@ -359,7 +369,7 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_CLIENTEDGE,
         10, 238, 282, 21, IDC_SET_EDIT_WHITELIST, hFont);
     MakeCtrl(g_catPanels[0], hInst, L"STATIC", L"Example: obs64.exe; game.exe",
-        WS_CHILD | WS_VISIBLE, 0, 10, 263, 282, 16, 0, hFont);
+        WS_CHILD | WS_VISIBLE, 0, 10, 263, 282, 16, IDC_SET_LBL_WHITELIST_EX, hFont);
 
     /* --- Panel 1: Auto-Clean --- */
     MakeCtrl(g_catPanels[1], hInst, L"BUTTON", L"Auto-Clean",
@@ -411,6 +421,16 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 134, 270, 22, IDC_SET_CHK_TOPMOST, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Tray notifications",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 162, 270, 22, IDC_SET_CHK_BALLOON, hFont);
+    MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Check for updates automatically",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 190, 270, 22, IDC_SET_CHK_UPDATE, hFont);
+    MakeCtrl(g_catPanels[2], hInst, L"STATIC", L"Language:",
+        WS_CHILD | WS_VISIBLE, 0, 14, 226, 96, 20, IDC_SET_LBL_LANG, hFont);
+    hCombo = MakeCtrl(g_catPanels[2], hInst, L"COMBOBOX", L"",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL, 0,
+        118, 223, 170, 180, IDC_SET_COMBO_LANG, hFont);
+    for (i = 0; i < I18N_LANG_COUNT; i++) {
+        SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)I18N_GetLanguageName(i));
+    }
 
     /* --- Panel 3: Tray --- */
     MakeCtrl(g_catPanels[3], hInst, L"BUTTON", L"Icon & Colors",
@@ -465,7 +485,7 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
         262, 132, 28, 21, IDC_SET_BTN_CRIT_COLOR, hFont);
 
     MakeCtrl(g_catPanels[3], hInst, L"BUTTON", L"Mouse Clicks",
-        WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 0, 168, 302, 92, 0, hFont);
+        WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 0, 168, 302, 92, IDC_SET_GRP_CLICKS, hFont);
 
     MakeCtrl(g_catPanels[3], hInst, L"STATIC", L"Left click:",
         WS_CHILD | WS_VISIBLE, 0, 12, 193, 100, 20, IDC_SET_LBL_LCLICK, hFont);
@@ -737,7 +757,7 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
     }
 
     if ((id == IDC_SET_COMBO_TRAYSTYLE || id == IDC_SET_COMBO_LCLICK ||
-         id == IDC_SET_COMBO_MCLICK) && code == CBN_SELCHANGE) {
+         id == IDC_SET_COMBO_MCLICK || id == IDC_SET_COMBO_LANG) && code == CBN_SELCHANGE) {
         ApplyRealtime(hwndParent, cfg);
         return TRUE;
     }
@@ -769,28 +789,125 @@ void Settings_UpdateBenchmarkStatus(void)
     EnableWindow(GetDlgItem(p4, IDC_SET_EDIT_BENCH_MIN), !st.running);
 
     if (st.running) {
-        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE,
-                        (st.mode == BENCH_MODE_STRESS) ? L"State: Running (Stress & Verify)" : L"State: Running (Hold RAM)");
+        _snwprintf(buf, 96, L"%s %s (%s)",
+                   I18N_Get(STR_BENCH_STATE_PREFIX),
+                   I18N_Get(STR_BENCH_RUNNING),
+                   (st.mode == BENCH_MODE_STRESS) ? I18N_Get(STR_BENCH_STRESS) : I18N_Get(STR_BENCH_HOLD));
+        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE, buf);
     } else if (st.completed) {
-        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE, L"State: Completed");
+        _snwprintf(buf, 96, L"%s %s", I18N_Get(STR_BENCH_STATE_PREFIX), I18N_Get(STR_BENCH_COMPLETED));
+        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE, buf);
     } else {
-        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE, L"State: Idle");
+        _snwprintf(buf, 96, L"%s %s", I18N_Get(STR_BENCH_STATE_PREFIX), I18N_Get(STR_BENCH_IDLE));
+        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE, buf);
     }
 
     FormatBytesW(st.allocatedBytes, szAlloc, 32);
-    _snwprintf(buf, 96, L"Allocated: %s", szAlloc);
+    _snwprintf(buf, 96, L"%s %s", I18N_Get(STR_BENCH_ALLOC_PREFIX), szAlloc);
     SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_ALLOC, buf);
 
     if (st.mode == BENCH_MODE_STRESS && st.bandwidthGBs > 0.001) {
-        _snwprintf(buf, 96, L"Bandwidth: %.2f GB/s", st.bandwidthGBs);
+        _snwprintf(buf, 96, L"%s %.2f GB/s", I18N_Get(STR_BENCH_BW_PREFIX), st.bandwidthGBs);
     } else {
-        wcscpy(buf, L"Bandwidth: -");
+        _snwprintf(buf, 96, L"%s -", I18N_Get(STR_BENCH_BW_PREFIX));
     }
     SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_BW, buf);
 
-    _snwprintf(buf, 96, L"Errors: %llu", st.errors);
+    _snwprintf(buf, 96, L"%s %llu", I18N_Get(STR_BENCH_ERR_PREFIX), st.errors);
     SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_ERR, buf);
 
-    _snwprintf(buf, 96, L"Time left: %02lu:%02lu", st.remainingSec / 60U, st.remainingSec % 60U);
+    _snwprintf(buf, 96, L"%s %02lu:%02lu", I18N_Get(STR_BENCH_TIME_PREFIX), st.remainingSec / 60U, st.remainingSec % 60U);
     SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_TIME, buf);
+}
+
+void Settings_ApplyLanguage(HWND hwndParent)
+{
+    int savedCat = g_activeCat;
+    int i;
+    static const I18nKey kCatKeys[6] = {
+        STR_CAT_CLEANING, STR_CAT_AUTOCLEAN, STR_CAT_GENERAL,
+        STR_CAT_TRAY, STR_CAT_BENCHMARK, STR_CAT_ABOUT
+    };
+
+    if (g_hListCat) {
+        SendMessageW(g_hListCat, LB_RESETCONTENT, 0, 0);
+        for (i = 0; i < 6; i++) {
+            SendMessageW(g_hListCat, LB_ADDSTRING, 0, (LPARAM)I18N_Get(kCatKeys[i]));
+        }
+        SendMessageW(g_hListCat, LB_SETCURSEL, savedCat, 0);
+    }
+
+    SetDlgItemTextW(hwndParent, IDC_SET_BTN_RESET, I18N_Get(STR_BTN_RESET));
+    SetDlgItemTextW(hwndParent, IDC_SET_BTN_BACK,  I18N_Get(STR_BTN_BACK));
+
+    if (g_catPanels[0]) {
+        SetDlgItemTextW(g_catPanels[0], IDC_SET_GRP_REGIONS,      I18N_Get(STR_GRP_REGIONS));
+        SetDlgItemTextW(g_catPanels[0], IDC_SET_LBL_WHITELIST,    I18N_Get(STR_GRP_EXCLUDE));
+        SetDlgItemTextW(g_catPanels[0], IDC_SET_LBL_WHITELIST_EX, I18N_Get(STR_LBL_EXCLUDE_EX));
+    }
+    if (g_catPanels[1]) {
+        SetDlgItemTextW(g_catPanels[1], IDC_SET_GRP_MEMMGMT,    I18N_Get(STR_GRP_AUTOCLEAN));
+        SetDlgItemTextW(g_catPanels[1], IDC_SET_CHK_AUTOPCT,    I18N_Get(STR_CHK_CLEAN_ABOVE));
+        SetDlgItemTextW(g_catPanels[1], IDC_SET_CHK_AUTOINT,    I18N_Get(STR_CHK_CLEAN_EVERY));
+        SetDlgItemTextW(g_catPanels[1], IDC_SET_CHK_FULLSCREEN, I18N_Get(STR_CHK_PAUSE_FS));
+        SetDlgItemTextW(g_catPanels[1], IDC_SET_GRP_HOTKEY,     I18N_Get(STR_GRP_HOTKEY));
+        SetDlgItemTextW(g_catPanels[1], IDC_SET_CHK_HOTKEY,     I18N_Get(STR_CHK_HOTKEY));
+    }
+    if (g_catPanels[2]) {
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_GRP_GEN,           I18N_Get(STR_GRP_GENERAL));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_STARTUP,       I18N_Get(STR_CHK_STARTUP));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_STARTUP_ADMIN, I18N_Get(STR_CHK_STARTUP_ADMIN));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_MINIMIZED,     I18N_Get(STR_CHK_MINIMIZED));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_CONFIRM,       I18N_Get(STR_CHK_CONFIRM));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_TOPMOST,       I18N_Get(STR_CHK_TOPMOST));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_BALLOON,       I18N_Get(STR_CHK_BALLOON));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_UPDATE,        I18N_Get(STR_CHK_CHECK_UPDATE));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_LBL_LANG,          I18N_Get(STR_LBL_LANGUAGE));
+    }
+    if (g_catPanels[3]) {
+        HWND hStyle = GetDlgItem(g_catPanels[3], IDC_SET_COMBO_TRAYSTYLE);
+        int selStyle = (int)SendMessageW(hStyle, CB_GETCURSEL, 0, 0);
+        if (selStyle < 0) selStyle = 0;
+
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_GRP_TRAY,       I18N_Get(STR_GRP_ICON_COLORS));
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_LBL_TRAYSTYLE,  I18N_Get(STR_LBL_ICON_STYLE));
+        SendMessageW(hStyle, CB_RESETCONTENT, 0, 0);
+        SendMessageW(hStyle, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_STYLE_SOLID));
+        SendMessageW(hStyle, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_STYLE_TRANSPARENT));
+        SendMessageW(hStyle, CB_SETCURSEL, selStyle, 0);
+
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_LBL_TRAYFONT,   I18N_Get(STR_LBL_TEXT_FONT));
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_LBL_NORMAL_COL, I18N_Get(STR_LBL_NORMAL_COL));
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_LBL_WARN,       I18N_Get(STR_LBL_WARN_PCT));
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_LBL_CRIT,       I18N_Get(STR_LBL_CRIT_PCT));
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_GRP_CLICKS,     I18N_Get(STR_GRP_CLICKS));
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_LBL_LCLICK,     I18N_Get(STR_LBL_LCLICK));
+        SetDlgItemTextW(g_catPanels[3], IDC_SET_LBL_MCLICK,     I18N_Get(STR_LBL_MCLICK));
+        PopulateClickCombo(GetDlgItem(g_catPanels[3], IDC_SET_COMBO_LCLICK), FALSE);
+        PopulateClickCombo(GetDlgItem(g_catPanels[3], IDC_SET_COMBO_MCLICK), FALSE);
+    }
+    if (g_catPanels[4]) {
+        HWND hMode = GetDlgItem(g_catPanels[4], IDC_SET_COMBO_BENCH_MODE);
+        int selMode = (int)SendMessageW(hMode, CB_GETCURSEL, 0, 0);
+        if (selMode < 0) selMode = 0;
+
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_GRP_BENCH,       I18N_Get(STR_GRP_BENCH));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_BENCH_MODE,  I18N_Get(STR_LBL_MODE));
+        SendMessageW(hMode, CB_RESETCONTENT, 0, 0);
+        SendMessageW(hMode, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_BENCH_HOLD));
+        SendMessageW(hMode, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_BENCH_STRESS));
+        SendMessageW(hMode, CB_SETCURSEL, selMode, 0);
+
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_BENCH_PCT,   I18N_Get(STR_LBL_TARGET_PCT));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_BENCH_MIN,   I18N_Get(STR_LBL_DURATION));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_BENCH_START, I18N_Get(STR_BTN_START));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_BENCH_STOP,  I18N_Get(STR_BTN_STOP));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_GRP_BENCH_STAT,  I18N_Get(STR_GRP_STATUS));
+        Settings_UpdateBenchmarkStatus();
+    }
+    if (g_catPanels[5]) {
+        SetDlgItemTextW(g_catPanels[5], IDC_SET_GRP_ADV,      I18N_Get(STR_GRP_CONFIG_INFO));
+        SetDlgItemTextW(g_catPanels[5], IDC_SET_LBL_ADV_INFO, I18N_Get(STR_LBL_ADMIN_NOTE));
+        SetDlgItemTextW(g_catPanels[5], IDC_SET_BTN_OPEN_INI, I18N_Get(STR_BTN_OPEN_INI));
+    }
 }

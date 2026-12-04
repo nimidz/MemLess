@@ -41,4 +41,9 @@ void UI_ShowFlushSplitMenu(HWND hwnd);
  */
 void UI_Cleanup(void);
 
+/**
+ * Updates main window menu bar and front-page strings to the active i18n language.
+ */
+void UI_ApplyLanguage(HWND hwnd);
+
 #endif /* UI_H */

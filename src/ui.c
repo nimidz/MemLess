@@ -1,4 +1,5 @@
-﻿#include "ui.h"
+#include "ui.h"
+#include "i18n.h"
 #include "resource.h"
 #include "settings.h"
 #include <stdio.h>
@@ -320,9 +321,39 @@ void UI_SetOverviewExpanded(BOOL expanded)
     g_overviewExpanded = expanded;
     if (g_btnToggleOverview)
     {
-        SetWindowTextW(g_btnToggleOverview, expanded ? L"\x25BE Memory Details" : L"\x25B8 Memory Details");
+        SetWindowTextW(g_btnToggleOverview,
+                       expanded ? I18N_Get(STR_BTN_DETAILS_OPEN) : I18N_Get(STR_BTN_DETAILS_CLOSE));
     }
     UI_SetView(0);
+}
+
+void UI_ApplyLanguage(HWND hwnd)
+{
+    HMENU hMenu = GetMenu(hwnd);
+    if (hMenu)
+    {
+        ModifyMenuW(hMenu, 0, MF_BYPOSITION | MF_STRING | MF_POPUP, (UINT_PTR)GetSubMenu(hMenu, 0),
+                    I18N_Get(STR_MENU_ACTION));
+        ModifyMenuW(hMenu, 1, MF_BYPOSITION | MF_STRING, IDM_VIEW_OVERVIEW, I18N_Get(STR_MENU_MONITOR));
+        ModifyMenuW(hMenu, 2, MF_BYPOSITION | MF_STRING, IDM_VIEW_SETTINGS, I18N_Get(STR_MENU_SETTINGS));
+        ModifyMenuW(hMenu, 3, MF_BYPOSITION | MF_STRING | MF_POPUP, (UINT_PTR)GetSubMenu(hMenu, 3),
+                    I18N_Get(STR_MENU_HELP));
+
+        ModifyMenuW(hMenu, IDM_FILE_FLUSH, MF_BYCOMMAND | MF_STRING, IDM_FILE_FLUSH, I18N_Get(STR_MENU_LESS_MEM));
+        ModifyMenuW(hMenu, IDM_FILE_EXIT, MF_BYCOMMAND | MF_STRING, IDM_FILE_EXIT, I18N_Get(STR_MENU_EXIT));
+        ModifyMenuW(hMenu, IDM_HELP_ABOUT, MF_BYCOMMAND | MF_STRING, IDM_HELP_ABOUT, I18N_Get(STR_MENU_ABOUT));
+        DrawMenuBar(hwnd);
+    }
+
+    if (g_btnFlush)
+    {
+        SetWindowTextW(g_btnFlush, I18N_Get(STR_BTN_LESS_MEM));
+    }
+    if (g_btnToggleOverview)
+    {
+        SetWindowTextW(g_btnToggleOverview,
+                       g_overviewExpanded ? I18N_Get(STR_BTN_DETAILS_OPEN) : I18N_Get(STR_BTN_DETAILS_CLOSE));
+    }
 }
 
 void UI_SetView(int viewIndex)

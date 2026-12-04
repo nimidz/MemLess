@@ -1,4 +1,5 @@
 #include "tray.h"
+#include "i18n.h"
 #include "memory.h"
 #include "resource.h"
 #include <shellapi.h>
@@ -295,7 +296,7 @@ void ShowTrayContextMenu(HWND hwnd, const AppConfig *cfg)
     {
         BOOL on = (cfg && cfg->autoCleanEnabled && cfg->autoCleanPercentEnabled);
         DWORD pct = cfg ? cfg->autoCleanPercent : 90;
-        AppendMenuW(hAbove, MF_STRING | (!on ? MF_CHECKED : 0), IDM_TRAY_ABOVE_OFF, L"Disabled");
+        AppendMenuW(hAbove, MF_STRING | (!on ? MF_CHECKED : 0), IDM_TRAY_ABOVE_OFF, I18N_Get(STR_TRAY_DISABLED));
         AppendMenuW(hAbove, MF_SEPARATOR, 0, NULL);
         AppendMenuW(hAbove, MF_STRING | ((on && pct == 60) ? MF_CHECKED : 0), IDM_TRAY_ABOVE_60, L"60%");
         AppendMenuW(hAbove, MF_STRING | ((on && pct == 70) ? MF_CHECKED : 0), IDM_TRAY_ABOVE_70, L"70%");
@@ -309,7 +310,7 @@ void ShowTrayContextMenu(HWND hwnd, const AppConfig *cfg)
     {
         BOOL on = (cfg && cfg->autoCleanEnabled && cfg->autoCleanIntervalEnabled);
         DWORD mins = cfg ? cfg->autoCleanIntervalMin : 30;
-        AppendMenuW(hEvery, MF_STRING | (!on ? MF_CHECKED : 0), IDM_TRAY_EVERY_OFF, L"Disabled");
+        AppendMenuW(hEvery, MF_STRING | (!on ? MF_CHECKED : 0), IDM_TRAY_EVERY_OFF, I18N_Get(STR_TRAY_DISABLED));
         AppendMenuW(hEvery, MF_SEPARATOR, 0, NULL);
         AppendMenuW(hEvery, MF_STRING | ((on && mins == 5) ? MF_CHECKED : 0), IDM_TRAY_EVERY_5, L"5 min.");
         AppendMenuW(hEvery, MF_STRING | ((on && mins == 10) ? MF_CHECKED : 0), IDM_TRAY_EVERY_10, L"10 min.");
@@ -318,15 +319,15 @@ void ShowTrayContextMenu(HWND hwnd, const AppConfig *cfg)
         AppendMenuW(hEvery, MF_STRING | ((on && mins == 60) ? MF_CHECKED : 0), IDM_TRAY_EVERY_60, L"60 min.");
     }
 
-    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_SHOW, L"&Open MemLess");
-    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_FLUSH, L"&Less Memory");
+    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_SHOW, I18N_Get(STR_TRAY_OPEN));
+    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_FLUSH, I18N_Get(STR_BTN_LESS_MEM));
     AppendMenuW(hMenu, MF_SEPARATOR, 0, NULL);
-    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hAreas, L"Clean areas");
-    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hAbove, L"Clean when above");
-    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hEvery, L"Clean every");
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hAreas, I18N_Get(STR_TRAY_AREAS));
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hAbove, I18N_Get(STR_TRAY_ABOVE));
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hEvery, I18N_Get(STR_TRAY_EVERY));
     AppendMenuW(hMenu, MF_SEPARATOR, 0, NULL);
-    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_SETTINGS, L"&Settings...");
-    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_EXIT, L"E&xit");
+    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_SETTINGS, I18N_Get(STR_TRAY_SETTINGS));
+    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_EXIT, I18N_Get(STR_MENU_EXIT));
 
     SetMenuDefaultItem(hMenu, IDM_TRAY_SHOW, FALSE);
     GetCursorPos(&pt);

@@ -36,4 +36,9 @@ void Settings_SyncFromConfig(HWND hwndParent, const AppConfig *cfg);
  */
 void Settings_UpdateBenchmarkStatus(void);
 
+/**
+ * Updates Settings category names and control labels to the active i18n language.
+ */
+void Settings_ApplyLanguage(HWND hwndParent);
+
 #endif /* SETTINGS_H */

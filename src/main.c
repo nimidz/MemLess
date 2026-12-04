@@ -9,7 +9,9 @@
 #include "tray.h"
 #include "ui.h"
 #include "benchmark.h"
+#include "i18n.h"
 #include "settings.h"
+#include "updater.h"
 
 static AppConfig g_cfg;
 static BOOL g_isElevated = FALSE;
@@ -32,14 +34,14 @@ static void PerformFlushFlags(HWND hwnd, DWORD flags, BOOL interactive, BOOL fro
     {
         if (interactive)
         {
-            MessageBoxW(hwnd, L"No memory regions are selected in Settings.", L"MemLess", MB_ICONWARNING);
+            MessageBoxW(hwnd, I18N_Get(STR_MSG_NO_REGIONS), L"MemLess", MB_ICONWARNING);
         }
         return;
     }
 
     if (interactive && g_cfg.confirmBeforeClean)
     {
-        if (MessageBoxW(hwnd, L"Flush selected memory regions now?", L"MemLess", MB_YESNO | MB_ICONQUESTION) != IDYES)
+        if (MessageBoxW(hwnd, I18N_Get(STR_MSG_CONFIRM_FLUSH), L"MemLess", MB_YESNO | MB_ICONQUESTION) != IDYES)
         {
             return;
         }
@@ -115,6 +117,9 @@ static void ResetAutoCleanTimer(HWND hwnd)
 static void ApplyUpdatedSettings(HWND hwnd)
 {
     MemSnapshot snap;
+    I18N_SetLanguage(I18N_FindLanguage(g_cfg.language));
+    UI_ApplyLanguage(hwnd);
+    Settings_ApplyLanguage(hwnd);
     ApplyAlwaysOnTop(hwnd);
     ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
     ResetAutoCleanTimer(hwnd);
@@ -208,8 +213,11 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             EnableMemoryPrivileges();
         }
         LoadAppConfig(&g_cfg);
+        I18N_SetLanguage(I18N_FindLanguage(g_cfg.language));
 
         UI_CreateControls(hwnd, ((LPCREATESTRUCTW)lParam)->hInstance, &g_cfg, g_isElevated);
+        UI_ApplyLanguage(hwnd);
+        Settings_ApplyLanguage(hwnd);
         ApplyAlwaysOnTop(hwnd);
         ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
 
@@ -230,6 +238,28 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         if (g_flushOnStart)
         {
             PostMessageW(hwnd, WM_COMMAND, g_startHiddenFromTray ? IDM_TRAY_FLUSH : IDM_FILE_FLUSH, 0);
+        }
+        if (g_cfg.checkUpdates)
+        {
+            Updater_StartBackgroundCheck(hwnd);
+        }
+        return 0;
+    }
+
+    case WM_APP_UPDATE_FOUND:
+    {
+        WCHAR *wtag = (WCHAR *)lParam;
+        if (wtag)
+        {
+            WCHAR msg[256];
+            _snwprintf(msg, 256, I18N_Get(STR_UPDATE_AVAILABLE), wtag);
+            msg[255] = L'\0';
+            if (MessageBoxW(hwnd, msg, I18N_Get(STR_UPDATE_TITLE), MB_YESNO | MB_ICONINFORMATION) == IDYES)
+            {
+                ShellExecuteW(hwnd, L"open", L"https://github.com/nimidz/memless/releases/latest",
+                              NULL, NULL, SW_SHOWNORMAL);
+            }
+            free(wtag);
         }
         return 0;
     }
@@ -474,20 +504,16 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             SetForegroundWindow(hwnd);
             return 0;
 
-        case IDM_HELP_ABOUT:
-        {
+        case IDM_HELP_ABOUT: {
             MSGBOXPARAMSW mbp;
             ZeroMemory(&mbp, sizeof(mbp));
-            mbp.cbSize      = sizeof(mbp);
-            mbp.hwndOwner   = hwnd;
-            mbp.hInstance   = GetModuleHandleW(NULL);
-            mbp.lpszText    = L"MemLess v1.0.0\n"
-                              L"Less Memory Usage, More Performance\n\n"
-                              L"Lightweight Native Win32 Memory Monitor & Flush Utility\n"
-                              L"Compatible with Windows 7 SP1 - Windows 11";
-            mbp.lpszCaption = L"About MemLess";
-            mbp.dwStyle     = MB_OK | MB_USERICON;
-            mbp.lpszIcon    = MAKEINTRESOURCEW(IDI_APP_ICON);
+            mbp.cbSize = sizeof(mbp);
+            mbp.hwndOwner = hwnd;
+            mbp.hInstance = GetModuleHandleW(NULL);
+            mbp.lpszText = I18N_Get(STR_ABOUT_BODY);
+            mbp.lpszCaption = I18N_Get(STR_ABOUT_TITLE);
+            mbp.dwStyle = MB_OK | MB_USERICON;
+            mbp.lpszIcon = MAKEINTRESOURCEW(IDI_APP_ICON);
             MessageBoxIndirectW(&mbp);
             return 0;
         }
@@ -618,8 +644,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
     wc.lpszMenuName = MAKEINTRESOURCEW(IDR_MAIN_MENU);
     wc.lpszClassName = L"MemLess_MainWindow";
     wc.hIcon = LoadIconW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON));
-    wc.hIconSm = (HICON)LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
-                                   GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0);
+    wc.hIconSm = (HICON)LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON),
+                                   GetSystemMetrics(SM_CYSMICON), 0);
 
     if (!RegisterClassExW(&wc))
     {

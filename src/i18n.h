@@ -1,0 +1,164 @@
+#ifndef I18N_H
+#define I18N_H
+
+#include <windows.h>
+
+#define I18N_LANG_COUNT 31
+
+typedef enum _I18nKey {
+    STR_MENU_ACTION = 0,
+    STR_MENU_MONITOR,
+    STR_MENU_SETTINGS,
+    STR_MENU_HELP,
+    STR_MENU_LESS_MEM,
+    STR_MENU_EXIT,
+    STR_MENU_ABOUT,
+
+    STR_BTN_LESS_MEM,
+    STR_BTN_DETAILS_OPEN,
+    STR_BTN_DETAILS_CLOSE,
+
+    STR_COL_POOL,
+    STR_COL_USED,
+    STR_COL_FREE,
+    STR_COL_LOAD,
+
+    STR_POOL_PHYS,
+    STR_POOL_PAGE,
+    STR_POOL_COMMIT,
+    STR_POOL_CACHE,
+    STR_POOL_KPAGED,
+    STR_POOL_KNONPAGED,
+
+    STR_TRAY_OPEN,
+    STR_TRAY_AREAS,
+    STR_TRAY_ABOVE,
+    STR_TRAY_EVERY,
+    STR_TRAY_SETTINGS,
+    STR_TRAY_DISABLED,
+
+    STR_CAT_CLEANING,
+    STR_CAT_AUTOCLEAN,
+    STR_CAT_GENERAL,
+    STR_CAT_TRAY,
+    STR_CAT_BENCHMARK,
+    STR_CAT_ABOUT,
+
+    STR_BTN_RESET,
+    STR_BTN_BACK,
+
+    STR_GRP_REGIONS,
+    STR_GRP_EXCLUDE,
+    STR_GRP_AUTOCLEAN,
+    STR_CHK_CLEAN_ABOVE,
+    STR_CHK_CLEAN_EVERY,
+    STR_CHK_PAUSE_FS,
+    STR_GRP_HOTKEY,
+    STR_CHK_HOTKEY,
+
+    STR_GRP_GENERAL,
+    STR_CHK_STARTUP,
+    STR_CHK_STARTUP_ADMIN,
+    STR_CHK_MINIMIZED,
+    STR_CHK_CONFIRM,
+    STR_CHK_TOPMOST,
+    STR_CHK_BALLOON,
+    STR_LBL_LANGUAGE,
+
+    STR_GRP_ICON_COLORS,
+    STR_LBL_ICON_STYLE,
+    STR_STYLE_SOLID,
+    STR_STYLE_TRANSPARENT,
+    STR_LBL_TEXT_FONT,
+    STR_LBL_NORMAL_COL,
+    STR_LBL_WARN_PCT,
+    STR_LBL_CRIT_PCT,
+    STR_GRP_CLICKS,
+    STR_LBL_LCLICK,
+    STR_LBL_MCLICK,
+
+    STR_GRP_BENCH,
+    STR_LBL_MODE,
+    STR_BENCH_HOLD,
+    STR_BENCH_STRESS,
+    STR_LBL_TARGET_PCT,
+    STR_LBL_DURATION,
+    STR_BTN_START,
+    STR_BTN_STOP,
+    STR_GRP_STATUS,
+
+    STR_LBL_EXCLUDE_EX,
+    STR_CLICK_OPEN,
+    STR_CLICK_FLUSH,
+    STR_CLICK_NONE,
+
+    STR_BENCH_STATE_PREFIX,
+    STR_BENCH_IDLE,
+    STR_BENCH_RUNNING,
+    STR_BENCH_COMPLETED,
+    STR_BENCH_ALLOC_PREFIX,
+    STR_BENCH_BW_PREFIX,
+    STR_BENCH_ERR_PREFIX,
+    STR_BENCH_TIME_PREFIX,
+
+    STR_GRP_CONFIG_INFO,
+    STR_LBL_ADMIN_NOTE,
+    STR_BTN_OPEN_INI,
+    STR_ABOUT_TITLE,
+    STR_ABOUT_BODY,
+    STR_MSG_NO_REGIONS,
+    STR_MSG_CONFIRM_FLUSH,
+
+    STR_INST_NEXT,
+    STR_INST_INSTALL,
+    STR_INST_CANCEL,
+    STR_INST_ACCEPT,
+    STR_INST_DEST_DIR,
+    STR_INST_BROWSE,
+    STR_INST_OPT_SELECT,
+    STR_INST_OPT_DESKTOP,
+    STR_INST_OPT_STARTMENU,
+    STR_INST_OPT_LAUNCH,
+    STR_INST_SPACE_REQ,
+    STR_INST_DONE,
+    STR_INST_W1_TITLE,
+    STR_INST_W1_SUB,
+    STR_INST_W2_TITLE,
+    STR_INST_W2_SUB,
+    STR_INST_W3_TITLE,
+    STR_INST_W3_SUB,
+
+    STR_CHK_CHECK_UPDATE,
+    STR_UPDATE_TITLE,
+    STR_UPDATE_AVAILABLE,
+
+    STR_KEY_COUNT
+} I18nKey;
+
+/**
+ * Returns the display name of language index `idx` (0..30).
+ */
+LPCWSTR I18N_GetLanguageName(int idx);
+
+/**
+ * Finds the language index by name (returns 0 = English if not found).
+ */
+int I18N_FindLanguage(LPCWSTR name);
+
+/**
+ * Sets the active language by index (0..30) and loads optional i18n\<Name>.ini overrides.
+ */
+void I18N_SetLanguage(int idx);
+
+/**
+ * Returns the current active language index (0..30).
+ */
+int I18N_GetLanguage(void);
+
+/**
+ * Returns the localized string for `key`.
+ */
+LPCWSTR I18N_Get(I18nKey key);
+
+#endif /* I18N_H */
+
