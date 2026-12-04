@@ -29,11 +29,14 @@ jobs:
             build/MemLess.v1.0.0-Portable.exe
 
       - name: Publish GitHub Release as nimidz
-        if: ${{ secrets.RELEASE_TOKEN != '' }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         shell: pwsh
         run: |
+          if (-not $env:GH_TOKEN) {
+            Write-Host "RELEASE_TOKEN secret not set; skipping release creation (artifacts uploaded above)."
+            exit 0
+          }
           $tag = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME } else { 'v1.0.0' }
           $title = "MemLess.$tag"
           $notes = @"
