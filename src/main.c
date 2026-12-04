@@ -8,7 +8,6 @@
 #include "config.h"
 #include "tray.h"
 #include "ui.h"
-#include "benchmark.h"
 #include "i18n.h"
 #include "settings.h"
 #include "updater.h"
@@ -280,7 +279,6 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             {
                 UI_UpdateMemoryStats(&snap, &g_cfg);
                 UpdateTrayIcon(hwnd, snap.loadPercent, snap.physUsed, snap.physTotal, &g_cfg);
-                Settings_UpdateBenchmarkStatus();
 
                 if (g_cfg.autoCleanEnabled && g_cfg.autoCleanPercentEnabled &&
                     snap.loadPercent >= g_cfg.autoCleanPercent)
@@ -530,7 +528,6 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         return 0;
 
     case WM_DESTROY:
-        Benchmark_Stop();
         KillTimer(hwnd, IDT_REFRESH_TIMER);
         KillTimer(hwnd, IDT_AUTOCLEAN_TIMER);
         ApplyGlobalHotkey(hwnd, FALSE, 0);

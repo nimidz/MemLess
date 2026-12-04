@@ -34,10 +34,21 @@ static HWND g_hS2HintTop = NULL, g_hS2EditLic = NULL, g_hS2HintBot = NULL, g_hS2
 static HWND g_hS3HintTop = NULL, g_hS3LblDir = NULL, g_hS3EditDir = NULL, g_hS3BtnBrowse = NULL;
 static HWND g_hS3LblSelect = NULL, g_hS3ListOpts = NULL, g_hS3LblSpace = NULL;
 
+static BOOL Is64BitWindows(void)
+{
+    SYSTEM_INFO si;
+    ZeroMemory(&si, sizeof(si));
+    GetNativeSystemInfo(&si);
+    return (si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64 ||
+            si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM64);
+}
+
 static void GetDefaultInstallDir(WCHAR *buf, DWORD cch)
 {
     WCHAR progFiles[MAX_PATH] = {0};
-    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_PROGRAM_FILES, NULL, 0, progFiles)))
+    if (Is64BitWindows() && GetEnvironmentVariableW(L"ProgramW6432", progFiles, MAX_PATH) > 0)
+        _snwprintf_s(buf, cch, _TRUNCATE, L"%s\\MemLess", progFiles);
+    else if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_PROGRAM_FILES, NULL, 0, progFiles)))
         _snwprintf_s(buf, cch, _TRUNCATE, L"%s\\MemLess", progFiles);
     else
         lstrcpynW(buf, L"C:\\Program Files\\MemLess", cch);
@@ -293,7 +304,7 @@ static void PerformInstall(HWND hwnd)
     _snwprintf_s(exePath, MAX_PATH, _TRUNCATE, L"%s\\MemLess.exe", dir);
     _snwprintf_s(licPath, MAX_PATH, _TRUNCATE, L"%s\\LICENSE.txt", dir);
 
-    if (!ExtractResourceToFile(IDR_PAYLOAD_EXE, exePath))
+    if (!ExtractResourceToFile(Is64BitWindows() ? IDR_PAYLOAD_X64 : IDR_PAYLOAD_X86, exePath))
     {
         MessageBoxW(hwnd, L"Failed to extract MemLess.exe. Please run Setup as Administrator.",
                     L"MemLess Setup", MB_OK | MB_ICONERROR);

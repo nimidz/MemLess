@@ -4,7 +4,8 @@
 1 RT_MANIFEST "installer.manifest"
 IDI_SETUP_ICON ICON "../res/memless.ico"
 
-IDR_PAYLOAD_EXE RCDATA "../build/MemLess.exe"
+IDR_PAYLOAD_X86 RCDATA "../build/MemLess-x86.exe"
+IDR_PAYLOAD_X64 RCDATA "../build/MemLess-x64.exe"
 IDR_PAYLOAD_LIC RCDATA "../LICENSE"
 
 1 VERSIONINFO

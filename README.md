@@ -5,7 +5,7 @@
   <p align="center">
     <strong>Less Memory Usage, More Performance.</strong>
     <br />
-    <em>Lightweight Native Win32 Memory Monitor, Cleaner &amp; Benchmark Utility for Windows 7 SP1 – Windows 11.</em>
+    <em>Lightweight Native Win32 Memory Monitor &amp; Cleaner Utility for Windows 7 SP1 – Windows 11.</em>
   </p>
 
   <p align="center">
@@ -19,8 +19,8 @@
     <img src="https://img.shields.io/badge/Version-v1.0.0-6366f1?style=for-the-badge&logo=windows&logoColor=white&labelColor=1e1e2e" alt="Version v1.0.0" />
     <img src="https://img.shields.io/badge/Language-Native%20Win32%20C-00C48C?style=for-the-badge&logo=c&logoColor=white&labelColor=1e1e2e" alt="Native Win32 C" />
     <img src="https://img.shields.io/badge/i18n-31%20Languages-06b6d4?style=for-the-badge&labelColor=1e1e2e" alt="31 Languages" />
-    <img src="https://img.shields.io/badge/Platform-Win%207%20SP1%20--%20Win%2011-f59e0b?style=for-the-badge&labelColor=1e1e2e" alt="Windows 7 SP1 - Windows 11" />
-    <img src="https://img.shields.io/badge/Portable%20%26%20Setup-~397%20KB-ec4899?style=for-the-badge&labelColor=1e1e2e" alt="Portable & Setup" />
+    <img src="https://img.shields.io/badge/Arch-x86%20%7C%20x64%20%7C%20ARM64*-f59e0b?style=for-the-badge&labelColor=1e1e2e" alt="x86 | x64 | ARM64*" />
+    <img src="https://img.shields.io/badge/Portable%20%26%20Setup-Win%207--11-ec4899?style=for-the-badge&labelColor=1e1e2e" alt="Portable & Setup" />
   </div>
 
 </div>
@@ -35,9 +35,8 @@
 * **Smart Auto-Clean & Game Mode** — Clean automatically by RAM `%` threshold or minute interval, with **Fullscreen Auto-Pause** and **Process Exclusion / Whitelist**.
 * **Customizable System Tray** — Live `%` icon (*Solid box* or *Transparent text*), custom font (`ChooseFont`), custom *Normal / Warning / Critical* colors, custom *Left & Middle* click actions, and quick submenus.
 * **31 Languages (i18n)** — Full built-in localization across the app, Settings, About dialog, and 3-slide Installer, with external `i18n\<Language>.ini` override support.
-* **Portable & 3-Slide Installer** — Available as standalone `MemLess.v1.0.0-Portable.exe` or `MemLess.v1.0.0-Setup.exe` (auto-stops running instances on update, optional Startup, UAC-free Task Scheduler, Desktop & Start Menu shortcuts).
-* **Auto-Update Check** — Silently checks GitHub Releases (`nimidz/memless`) on startup (toggleable in *Settings → General*, default ON).
-* **Zero-Blink UAC & Built-In RAM Benchmark** — Silent elevated flush worker plus *Hold RAM* and *Stress & Verify* benchmark modes with live bandwidth (`GB/s`) and error counter.
+* **Universal Setup & Portable** — Standalone `x86` (32-bit) & `x64` (64-bit) Portable executables plus a universal 3-slide `Setup.exe` that installs the matching architecture automatically.
+* **Zero-Blink UAC & Auto-Update** — Silent elevated flush worker, optional **Task Scheduler** startup (visible in *Task Manager → Startup apps*, skips UAC), and automatic GitHub Releases update check.
 
 ---
 
@@ -64,7 +63,7 @@
 
 ## 💻 Requirements
 
-* **OS:** Windows 7 SP1, Windows 8 / 8.1, Windows 10, Windows 11 (x64)
+* **OS:** Windows 7 SP1, Windows 8 / 8.1, Windows 10, Windows 11 (`x86` 32-bit, `x64` 64-bit, and `ARM64` via Windows x86/x64 emulation)
 * **Runtime:** None (static CRT `/MT` standalone `.exe`, portable `MemLess.ini`)
 
 ---
@@ -77,4 +76,4 @@ Requires **Visual Studio 2022 Build Tools** (MSVC + Windows SDK):
 build.bat
 ```
 
-Outputs `build\MemLess.v1.0.0-Portable.exe` and `build\MemLess.v1.0.0-Setup.exe`.
+Outputs `build\MemLess.v1.0.0-x86-Portable.exe`, `build\MemLess.v1.0.0-x64-Portable.exe`, and `build\MemLess.v1.0.0-Setup.exe`.

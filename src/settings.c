@@ -1,5 +1,4 @@
 #include "settings.h"
-#include "benchmark.h"
 #include "i18n.h"
 #include "memory.h"
 #include "resource.h"
@@ -10,7 +9,7 @@
 
 static HWND g_hParent   = NULL;
 static HWND g_hListCat  = NULL;
-static HWND g_catPanels[6] = { NULL, NULL, NULL, NULL, NULL, NULL };
+static HWND g_catPanels[5] = { NULL, NULL, NULL, NULL, NULL };
 static int  g_activeCat = 0;
 static BOOL g_visible   = FALSE;
 static BOOL g_syncing   = FALSE;
@@ -119,12 +118,12 @@ static void UpdateCategoryVisibility(void)
     ShowWindow(GetDlgItem(g_hParent, IDC_SET_BTN_RESET), g_visible ? SW_SHOW : SW_HIDE);
     ShowWindow(GetDlgItem(g_hParent, IDC_SET_BTN_BACK),  g_visible ? SW_SHOW : SW_HIDE);
 
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 5; i++) {
         if (g_catPanels[i]) {
             ShowWindow(g_catPanels[i], (g_visible && i == g_activeCat) ? SW_SHOW : SW_HIDE);
         }
     }
-    if (g_visible && g_activeCat >= 0 && g_activeCat < 6 && g_catPanels[g_activeCat]) {
+    if (g_visible && g_activeCat >= 0 && g_activeCat < 5 && g_catPanels[g_activeCat]) {
         SetWindowPos(g_catPanels[g_activeCat], HWND_TOP, 0, 0, 0, 0,
                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
@@ -307,7 +306,7 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
     HWND hList, hEdit, hSpin, hCombo;
     LVCOLUMNW lvc;
     static const WCHAR *kCats[] = {
-        L"Cleaning", L"Auto-Clean", L"General", L"Tray", L"Benchmark", L"About"
+        L"Cleaning", L"Auto-Clean", L"General", L"Tray", L"About"
     };
     int i;
 
@@ -319,7 +318,7 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
     g_hListCat = MakeCtrl(hwndParent, hInst, L"LISTBOX", L"",
         WS_CHILD | WS_TABSTOP | WS_BORDER | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT, 0,
         10, 10, 110, 284, IDC_SET_LIST_CAT, hFont);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 5; i++) {
         SendMessageW(g_hListCat, LB_ADDSTRING, 0, (LPARAM)kCats[i]);
     }
     SendMessageW(g_hListCat, LB_SETCURSEL, 0, 0);
@@ -332,7 +331,7 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
         WS_CHILD | WS_TABSTOP | BS_PUSHBUTTON, 0,
         348, 302, 82, 28, IDC_SET_BTN_BACK, hFont);
 
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 5; i++) {
         g_catPanels[i] = CreateWindowExW(
             WS_EX_CONTROLPARENT, L"MemLess_SettingsPage", L"",
             WS_CHILD | WS_CLIPSIBLINGS,
@@ -501,71 +500,14 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
         130, 220, 160, 140, IDC_SET_COMBO_MCLICK, hFont);
     PopulateClickCombo(hCombo, FALSE);
 
-    /* --- Panel 4: Benchmark --- */
-    MakeCtrl(g_catPanels[4], hInst, L"BUTTON", L"RAM Benchmark",
-        WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 0, 0, 302, 134, IDC_SET_GRP_BENCH, hFont);
-
-    MakeCtrl(g_catPanels[4], hInst, L"STATIC", L"Mode:",
-        WS_CHILD | WS_VISIBLE, 0, 12, 24, 90, 20, IDC_SET_LBL_BENCH_MODE, hFont);
-    hCombo = MakeCtrl(g_catPanels[4], hInst, L"COMBOBOX", L"",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST, 0,
-        112, 21, 178, 90, IDC_SET_COMBO_BENCH_MODE, hFont);
-    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Hold RAM");
-    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Stress & Verify");
-    SendMessageW(hCombo, CB_SETCURSEL, 0, 0);
-
-    MakeCtrl(g_catPanels[4], hInst, L"STATIC", L"Target load (%):",
-        WS_CHILD | WS_VISIBLE, 0, 12, 52, 140, 20, IDC_SET_LBL_BENCH_PCT, hFont);
-    hEdit = MakeCtrl(g_catPanels[4], hInst, L"EDIT", L"85",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_NUMBER | ES_RIGHT, WS_EX_CLIENTEDGE,
-        226, 49, 46, 21, IDC_SET_EDIT_BENCH_PCT, hFont);
-    hSpin = MakeCtrl(g_catPanels[4], hInst, UPDOWN_CLASSW, NULL,
-        WS_CHILD | WS_VISIBLE | UDS_SETBUDDYINT | UDS_ARROWKEYS | UDS_NOTHOUSANDS,
-        0, 272, 49, 18, 21, IDC_SET_SPIN_BENCH_PCT, hFont);
-    SendMessageW(hSpin, UDM_SETBUDDY, (WPARAM)hEdit, 0);
-    SendMessageW(hSpin, UDM_SETRANGE32, 10, 95);
-    SendMessageW(hSpin, UDM_SETPOS32, 0, 85);
-
-    MakeCtrl(g_catPanels[4], hInst, L"STATIC", L"Duration (min):",
-        WS_CHILD | WS_VISIBLE, 0, 12, 80, 140, 20, IDC_SET_LBL_BENCH_MIN, hFont);
-    hEdit = MakeCtrl(g_catPanels[4], hInst, L"EDIT", L"5",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_NUMBER | ES_RIGHT, WS_EX_CLIENTEDGE,
-        226, 77, 46, 21, IDC_SET_EDIT_BENCH_MIN, hFont);
-    hSpin = MakeCtrl(g_catPanels[4], hInst, UPDOWN_CLASSW, NULL,
-        WS_CHILD | WS_VISIBLE | UDS_SETBUDDYINT | UDS_ARROWKEYS | UDS_NOTHOUSANDS,
-        0, 272, 77, 18, 21, IDC_SET_SPIN_BENCH_MIN, hFont);
-    SendMessageW(hSpin, UDM_SETBUDDY, (WPARAM)hEdit, 0);
-    SendMessageW(hSpin, UDM_SETRANGE32, 1, 60);
-    SendMessageW(hSpin, UDM_SETPOS32, 0, 5);
-
-    MakeCtrl(g_catPanels[4], hInst, L"BUTTON", L"Start",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0,
-        12, 104, 88, 24, IDC_SET_BTN_BENCH_START, hFont);
-    MakeCtrl(g_catPanels[4], hInst, L"BUTTON", L"Stop",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON | WS_DISABLED, 0,
-        108, 104, 88, 24, IDC_SET_BTN_BENCH_STOP, hFont);
-
-    MakeCtrl(g_catPanels[4], hInst, L"BUTTON", L"Status",
-        WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 0, 140, 302, 144, IDC_SET_GRP_BENCH_STAT, hFont);
-    MakeCtrl(g_catPanels[4], hInst, L"STATIC", L"State: Idle",
-        WS_CHILD | WS_VISIBLE, 0, 14, 162, 274, 18, IDC_SET_LBL_BENCH_STATE, hFont);
-    MakeCtrl(g_catPanels[4], hInst, L"STATIC", L"Allocated: 0 B",
-        WS_CHILD | WS_VISIBLE, 0, 14, 184, 274, 18, IDC_SET_LBL_BENCH_ALLOC, hFont);
-    MakeCtrl(g_catPanels[4], hInst, L"STATIC", L"Bandwidth: -",
-        WS_CHILD | WS_VISIBLE, 0, 14, 206, 274, 18, IDC_SET_LBL_BENCH_BW, hFont);
-    MakeCtrl(g_catPanels[4], hInst, L"STATIC", L"Errors: 0",
-        WS_CHILD | WS_VISIBLE, 0, 14, 228, 274, 18, IDC_SET_LBL_BENCH_ERR, hFont);
-    MakeCtrl(g_catPanels[4], hInst, L"STATIC", L"Time left: 00:00",
-        WS_CHILD | WS_VISIBLE, 0, 14, 250, 274, 18, IDC_SET_LBL_BENCH_TIME, hFont);
-
-    /* --- Panel 5: About --- */
-    MakeCtrl(g_catPanels[5], hInst, L"BUTTON", L"Config & Info",
+    /* --- Panel 4: About --- */
+    MakeCtrl(g_catPanels[4], hInst, L"BUTTON", L"Config & Info",
         WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 0, 0, 302, 284, IDC_SET_GRP_ADV, hFont);
-    MakeCtrl(g_catPanels[5], hInst, L"STATIC",
+    MakeCtrl(g_catPanels[4], hInst, L"STATIC",
         L"* Requires Administrator privileges.\n\n"
         L"Flush auto-elevates via UAC when needed.",
         WS_CHILD | WS_VISIBLE, 0, 14, 26, 274, 64, IDC_SET_LBL_ADV_INFO, hFont);
-    MakeCtrl(g_catPanels[5], hInst, L"BUTTON", L"Open MemLess.ini",
+    MakeCtrl(g_catPanels[4], hInst, L"BUTTON", L"Open MemLess.ini",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, 14, 100, 130, 26, IDC_SET_BTN_OPEN_INI, hFont);
 
     Settings_SyncFromConfig(hwndParent, cfg);
@@ -622,27 +564,10 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
 
     if (id == IDC_SET_LIST_CAT && code == LBN_SELCHANGE) {
         int sel = (int)SendMessageW(g_hListCat, LB_GETCURSEL, 0, 0);
-        if (sel >= 0 && sel < 6) {
+        if (sel >= 0 && sel < 5) {
             g_activeCat = sel;
             UpdateCategoryVisibility();
         }
-        return TRUE;
-    }
-
-    if (id == IDC_SET_BTN_BENCH_START) {
-        HWND p4 = g_catPanels[4];
-        int mode = (int)SendDlgItemMessageW(p4, IDC_SET_COMBO_BENCH_MODE, CB_GETCURSEL, 0, 0);
-        DWORD pct = (DWORD)SendDlgItemMessageW(p4, IDC_SET_SPIN_BENCH_PCT, UDM_GETPOS32, 0, 0);
-        DWORD mins = (DWORD)SendDlgItemMessageW(p4, IDC_SET_SPIN_BENCH_MIN, UDM_GETPOS32, 0, 0);
-        if (Benchmark_Start(pct, mins, (mode == 1) ? BENCH_MODE_STRESS : BENCH_MODE_HOLD)) {
-            Settings_UpdateBenchmarkStatus();
-        }
-        return TRUE;
-    }
-
-    if (id == IDC_SET_BTN_BENCH_STOP) {
-        Benchmark_Stop();
-        Settings_UpdateBenchmarkStatus();
         return TRUE;
     }
 
@@ -772,66 +697,18 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
     return FALSE;
 }
 
-void Settings_UpdateBenchmarkStatus(void)
-{
-    HWND p4 = g_catPanels[4];
-    BenchmarkStatus st;
-    WCHAR buf[96], szAlloc[32];
-
-    if (!p4) return;
-
-    Benchmark_GetStatus(&st);
-
-    EnableWindow(GetDlgItem(p4, IDC_SET_BTN_BENCH_START), !st.running);
-    EnableWindow(GetDlgItem(p4, IDC_SET_BTN_BENCH_STOP), st.running);
-    EnableWindow(GetDlgItem(p4, IDC_SET_COMBO_BENCH_MODE), !st.running);
-    EnableWindow(GetDlgItem(p4, IDC_SET_EDIT_BENCH_PCT), !st.running);
-    EnableWindow(GetDlgItem(p4, IDC_SET_EDIT_BENCH_MIN), !st.running);
-
-    if (st.running) {
-        _snwprintf(buf, 96, L"%s %s (%s)",
-                   I18N_Get(STR_BENCH_STATE_PREFIX),
-                   I18N_Get(STR_BENCH_RUNNING),
-                   (st.mode == BENCH_MODE_STRESS) ? I18N_Get(STR_BENCH_STRESS) : I18N_Get(STR_BENCH_HOLD));
-        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE, buf);
-    } else if (st.completed) {
-        _snwprintf(buf, 96, L"%s %s", I18N_Get(STR_BENCH_STATE_PREFIX), I18N_Get(STR_BENCH_COMPLETED));
-        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE, buf);
-    } else {
-        _snwprintf(buf, 96, L"%s %s", I18N_Get(STR_BENCH_STATE_PREFIX), I18N_Get(STR_BENCH_IDLE));
-        SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_STATE, buf);
-    }
-
-    FormatBytesW(st.allocatedBytes, szAlloc, 32);
-    _snwprintf(buf, 96, L"%s %s", I18N_Get(STR_BENCH_ALLOC_PREFIX), szAlloc);
-    SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_ALLOC, buf);
-
-    if (st.mode == BENCH_MODE_STRESS && st.bandwidthGBs > 0.001) {
-        _snwprintf(buf, 96, L"%s %.2f GB/s", I18N_Get(STR_BENCH_BW_PREFIX), st.bandwidthGBs);
-    } else {
-        _snwprintf(buf, 96, L"%s -", I18N_Get(STR_BENCH_BW_PREFIX));
-    }
-    SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_BW, buf);
-
-    _snwprintf(buf, 96, L"%s %llu", I18N_Get(STR_BENCH_ERR_PREFIX), st.errors);
-    SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_ERR, buf);
-
-    _snwprintf(buf, 96, L"%s %02lu:%02lu", I18N_Get(STR_BENCH_TIME_PREFIX), st.remainingSec / 60U, st.remainingSec % 60U);
-    SetDlgItemTextW(p4, IDC_SET_LBL_BENCH_TIME, buf);
-}
-
 void Settings_ApplyLanguage(HWND hwndParent)
 {
     int savedCat = g_activeCat;
     int i;
-    static const I18nKey kCatKeys[6] = {
+    static const I18nKey kCatKeys[5] = {
         STR_CAT_CLEANING, STR_CAT_AUTOCLEAN, STR_CAT_GENERAL,
-        STR_CAT_TRAY, STR_CAT_BENCHMARK, STR_CAT_ABOUT
+        STR_CAT_TRAY, STR_CAT_ABOUT
     };
 
     if (g_hListCat) {
         SendMessageW(g_hListCat, LB_RESETCONTENT, 0, 0);
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < 5; i++) {
             SendMessageW(g_hListCat, LB_ADDSTRING, 0, (LPARAM)I18N_Get(kCatKeys[i]));
         }
         SendMessageW(g_hListCat, LB_SETCURSEL, savedCat, 0);
@@ -887,27 +764,8 @@ void Settings_ApplyLanguage(HWND hwndParent)
         PopulateClickCombo(GetDlgItem(g_catPanels[3], IDC_SET_COMBO_MCLICK), FALSE);
     }
     if (g_catPanels[4]) {
-        HWND hMode = GetDlgItem(g_catPanels[4], IDC_SET_COMBO_BENCH_MODE);
-        int selMode = (int)SendMessageW(hMode, CB_GETCURSEL, 0, 0);
-        if (selMode < 0) selMode = 0;
-
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_GRP_BENCH,       I18N_Get(STR_GRP_BENCH));
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_BENCH_MODE,  I18N_Get(STR_LBL_MODE));
-        SendMessageW(hMode, CB_RESETCONTENT, 0, 0);
-        SendMessageW(hMode, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_BENCH_HOLD));
-        SendMessageW(hMode, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_BENCH_STRESS));
-        SendMessageW(hMode, CB_SETCURSEL, selMode, 0);
-
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_BENCH_PCT,   I18N_Get(STR_LBL_TARGET_PCT));
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_BENCH_MIN,   I18N_Get(STR_LBL_DURATION));
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_BENCH_START, I18N_Get(STR_BTN_START));
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_BENCH_STOP,  I18N_Get(STR_BTN_STOP));
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_GRP_BENCH_STAT,  I18N_Get(STR_GRP_STATUS));
-        Settings_UpdateBenchmarkStatus();
-    }
-    if (g_catPanels[5]) {
-        SetDlgItemTextW(g_catPanels[5], IDC_SET_GRP_ADV,      I18N_Get(STR_GRP_CONFIG_INFO));
-        SetDlgItemTextW(g_catPanels[5], IDC_SET_LBL_ADV_INFO, I18N_Get(STR_LBL_ADMIN_NOTE));
-        SetDlgItemTextW(g_catPanels[5], IDC_SET_BTN_OPEN_INI, I18N_Get(STR_BTN_OPEN_INI));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_GRP_ADV,      I18N_Get(STR_GRP_CONFIG_INFO));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_ADV_INFO, I18N_Get(STR_LBL_ADMIN_NOTE));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_OPEN_INI, I18N_Get(STR_BTN_OPEN_INI));
     }
 }

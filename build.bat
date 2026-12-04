@@ -16,45 +16,57 @@ if "%VS_PATH%"=="" (
     exit /b 1
 )
 
-call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat" >nul 2>&1
-if errorlevel 1 (
-    echo [ERROR] Failed to initialize MSVC environment.
-    exit /b 1
-)
-
 if not exist build mkdir build
+if not exist build\x64 mkdir build\x64
+if not exist build\x86 mkdir build\x86
 
-echo [1/5] Compiling app resources...
-rc.exe /nologo /fo build\resource.res res\resource.rc
+set "SRC_FILES=src\main.c src\privilege.c src\memory.c src\config.c src\tray.c src\ui.c src\settings.c src\i18n.c src\updater.c"
+set "LIBS=user32.lib gdi32.lib comctl32.lib shell32.lib advapi32.lib psapi.lib ole32.lib comdlg32.lib winhttp.lib"
+
+echo [1/5] Building MemLess x64...
+call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat" >nul 2>&1
+if errorlevel 1 exit /b 1
+rc.exe /nologo /fo build\x64\resource.res res\resource.rc
+if errorlevel 1 exit /b 1
+cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS /I"src" /I"res" /Fobuild\x64\ /c %SRC_FILES%
+if errorlevel 1 exit /b 1
+link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-x64.exe ^
+    build\x64\main.obj build\x64\privilege.obj build\x64\memory.obj build\x64\config.obj build\x64\tray.obj build\x64\ui.obj build\x64\settings.obj build\x64\i18n.obj build\x64\updater.obj build\x64\resource.res ^
+    %LIBS%
 if errorlevel 1 exit /b 1
 
-echo [2/5] Compiling MemLess C sources (Target: Windows 7 SP1+, 31 languages)...
-cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS /I"src" /I"res" /Fobuild\ /c src\main.c src\privilege.c src\memory.c src\config.c src\tray.c src\ui.c src\settings.c src\benchmark.c src\i18n.c src\updater.c
+echo [2/5] Building MemLess x86 (32-bit)...
+set "VSCMD_VER="
+set "VSCMD_ARG_TGT_ARCH="
+call "%VS_PATH%\VC\Auxiliary\Build\vcvars32.bat" >nul 2>&1
+if errorlevel 1 exit /b 1
+rc.exe /nologo /fo build\x86\resource.res res\resource.rc
+if errorlevel 1 exit /b 1
+cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS /I"src" /I"res" /Fobuild\x86\ /c %SRC_FILES%
+if errorlevel 1 exit /b 1
+link.exe /nologo /SUBSYSTEM:WINDOWS /LARGEADDRESSAWARE /OUT:build\MemLess-x86.exe ^
+    build\x86\main.obj build\x86\privilege.obj build\x86\memory.obj build\x86\config.obj build\x86\tray.obj build\x86\ui.obj build\x86\settings.obj build\x86\i18n.obj build\x86\updater.obj build\x86\resource.res ^
+    %LIBS%
 if errorlevel 1 exit /b 1
 
-echo [3/5] Linking MemLess.exe...
-link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess.exe ^
-    build\main.obj build\privilege.obj build\memory.obj build\config.obj build\tray.obj build\ui.obj build\settings.obj build\benchmark.obj build\i18n.obj build\updater.obj build\resource.res ^
-    user32.lib gdi32.lib comctl32.lib shell32.lib advapi32.lib psapi.lib ole32.lib comdlg32.lib winhttp.lib
+echo [3/5] Building Universal 3-slide Installer (x86 + x64)...
+rc.exe /nologo /fo build\x86\installer.res installer\installer.rc
 if errorlevel 1 exit /b 1
-
-echo [4/5] Compiling 3-slide Installer (MemLess-Setup.exe)...
-rc.exe /nologo /fo build\installer.res installer\installer.rc
-if errorlevel 1 exit /b 1
-cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS /I"installer" /I"src" /Fobuild\ /c installer\installer.c
+cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS /I"installer" /I"src" /Fobuild\x86\ /c installer\installer.c
 if errorlevel 1 exit /b 1
 link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-Setup.exe ^
-    build\installer.obj build\i18n.obj build\installer.res ^
+    build\x86\installer.obj build\x86\i18n.obj build\x86\installer.res ^
     user32.lib gdi32.lib comctl32.lib shell32.lib advapi32.lib ole32.lib uuid.lib
 if errorlevel 1 exit /b 1
 
-echo [5/5] Preparing GitHub Release binaries...
-copy /y build\MemLess.exe build\MemLess.v1.0.0-Portable.exe >nul
+echo [4/5] Preparing GitHub Release binaries...
+copy /y build\MemLess-x86.exe build\MemLess.v1.0.0-x86-Portable.exe >nul
+if errorlevel 1 exit /b 1
+copy /y build\MemLess-x64.exe build\MemLess.v1.0.0-x64-Portable.exe >nul
 if errorlevel 1 exit /b 1
 copy /y build\MemLess-Setup.exe build\MemLess.v1.0.0-Setup.exe >nul
 if errorlevel 1 exit /b 1
 
-echo.
-echo [SUCCESS] Built:
-for %%A in (build\MemLess.exe build\MemLess-Setup.exe build\MemLess.v1.0.0-Portable.exe build\MemLess.v1.0.0-Setup.exe) do echo   %%A (%%~zA bytes)
+echo [5/5] Done!
+for %%A in (build\MemLess.v1.0.0-x86-Portable.exe build\MemLess.v1.0.0-x64-Portable.exe build\MemLess.v1.0.0-Setup.exe) do echo   %%A (%%~zA bytes)
 endlocal

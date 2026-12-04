@@ -32,11 +32,6 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg);
 void Settings_SyncFromConfig(HWND hwndParent, const AppConfig *cfg);
 
 /**
- * Refreshes the live RAM Benchmark status labels inside Settings -> Benchmark.
- */
-void Settings_UpdateBenchmarkStatus(void);
-
-/**
  * Updates Settings category names and control labels to the active i18n language.
  */
 void Settings_ApplyLanguage(HWND hwndParent);
