@@ -35,7 +35,7 @@ void ResetAppConfigDefaults(AppConfig *cfg)
 
     cfg->startWithWindows = FALSE;
     cfg->startWithWindowsAdmin = FALSE;
-    cfg->startMinimized = FALSE;
+    cfg->startMinimized = TRUE;
     cfg->alwaysOnTop = FALSE;
     cfg->showBalloon = TRUE;
     cfg->confirmBeforeClean = FALSE;

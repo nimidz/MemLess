@@ -34,19 +34,59 @@ static HWND g_hS2HintTop = NULL, g_hS2EditLic = NULL, g_hS2HintBot = NULL, g_hS2
 static HWND g_hS3HintTop = NULL, g_hS3LblDir = NULL, g_hS3EditDir = NULL, g_hS3BtnBrowse = NULL;
 static HWND g_hS3LblSelect = NULL, g_hS3ListOpts = NULL, g_hS3LblSpace = NULL;
 
-static BOOL Is64BitWindows(void)
+#ifndef IMAGE_FILE_MACHINE_ARM64
+#define IMAGE_FILE_MACHINE_ARM64 0xAA64
+#endif
+
+static UINT SelectPayloadResourceId(BOOL *is64Bit)
 {
+    typedef BOOL (WINAPI *PFN_IsWow64Process2)(HANDLE, USHORT *, USHORT *);
+    PFN_IsWow64Process2 pfnWow2 = (PFN_IsWow64Process2)GetProcAddress(
+        GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2");
     SYSTEM_INFO si;
+
+    if (pfnWow2)
+    {
+        USHORT procMach = 0, natMach = 0;
+        if (pfnWow2(GetCurrentProcess(), &procMach, &natMach))
+        {
+            if (natMach == IMAGE_FILE_MACHINE_ARM64)
+            {
+                if (is64Bit) *is64Bit = TRUE;
+#ifdef HAS_ARM64
+                return IDR_PAYLOAD_ARM64;
+#else
+                return IDR_PAYLOAD_X64;
+#endif
+            }
+            if (natMach == 0x8664 /* IMAGE_FILE_MACHINE_AMD64 */)
+            {
+                if (is64Bit) *is64Bit = TRUE;
+                return IDR_PAYLOAD_X64;
+            }
+            if (is64Bit) *is64Bit = FALSE;
+            return IDR_PAYLOAD_X86;
+        }
+    }
+
     ZeroMemory(&si, sizeof(si));
     GetNativeSystemInfo(&si);
-    return (si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64 ||
-            si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM64);
+    if (si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64 ||
+        si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM64)
+    {
+        if (is64Bit) *is64Bit = TRUE;
+        return IDR_PAYLOAD_X64;
+    }
+    if (is64Bit) *is64Bit = FALSE;
+    return IDR_PAYLOAD_X86;
 }
 
 static void GetDefaultInstallDir(WCHAR *buf, DWORD cch)
 {
     WCHAR progFiles[MAX_PATH] = {0};
-    if (Is64BitWindows() && GetEnvironmentVariableW(L"ProgramW6432", progFiles, MAX_PATH) > 0)
+    BOOL is64 = FALSE;
+    SelectPayloadResourceId(&is64);
+    if (is64 && GetEnvironmentVariableW(L"ProgramW6432", progFiles, MAX_PATH) > 0)
         _snwprintf_s(buf, cch, _TRUNCATE, L"%s\\MemLess", progFiles);
     else if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_PROGRAM_FILES, NULL, 0, progFiles)))
         _snwprintf_s(buf, cch, _TRUNCATE, L"%s\\MemLess", progFiles);
@@ -304,7 +344,7 @@ static void PerformInstall(HWND hwnd)
     _snwprintf_s(exePath, MAX_PATH, _TRUNCATE, L"%s\\MemLess.exe", dir);
     _snwprintf_s(licPath, MAX_PATH, _TRUNCATE, L"%s\\LICENSE.txt", dir);
 
-    if (!ExtractResourceToFile(Is64BitWindows() ? IDR_PAYLOAD_X64 : IDR_PAYLOAD_X86, exePath))
+    if (!ExtractResourceToFile(SelectPayloadResourceId(NULL), exePath))
     {
         MessageBoxW(hwnd, L"Failed to extract MemLess.exe. Please run Setup as Administrator.",
                     L"MemLess Setup", MB_OK | MB_ICONERROR);

@@ -1,0 +1,44 @@
+name: Build and Release MemLess
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build x86, x64, ARM64, and Universal Setup
+        shell: cmd
+        run: build.bat
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME } else { 'v1.0.0' }
+          $title = "MemLess.$tag"
+          $notes = @"
+          MemLess $tag release for Windows 7 SP1 - Windows 11 (x86 32-bit, x64 64-bit, and ARM64).
+
+          Highlights:
+          - Starts in system tray by default (toggleable in Settings -> General)
+          - Lightweight native Win32 memory monitor and cleaner
+          - 8 memory cleaning regions with fullscreen auto-pause and process whitelist
+          - Customizable live system tray icon, colors, font, and click actions
+          - 31 built-in languages (i18n) and automatic GitHub update check
+          - Universal Setup installer (x86 + x64 + ARM64) and standalone Portable executables
+          "@
+          $files = Get-ChildItem "build\MemLess.*.exe" | ForEach-Object { $_.FullName }
+          gh release delete $tag --yes 2>$null
+          gh release create $tag @files --title $title --notes $notes --target $env:GITHUB_SHA
+
