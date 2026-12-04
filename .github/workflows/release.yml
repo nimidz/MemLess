@@ -16,13 +16,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build x86, x64, ARM64, and Universal Setup
+      - name: Build x86, x64, ARM64, Setup & Portable
         shell: cmd
         run: build.bat
 
-      - name: Publish GitHub Release
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: memless-release-binaries
+          path: |
+            build/MemLess.v1.0.0-Setup.exe
+            build/MemLess.v1.0.0-Portable.exe
+
+      - name: Publish GitHub Release as nimidz
+        if: ${{ secrets.RELEASE_TOKEN != '' }}
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         shell: pwsh
         run: |
           $tag = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME } else { 'v1.0.0' }
@@ -40,4 +49,3 @@ jobs:
           $files = @("build\MemLess.$tag-Setup.exe", "build\MemLess.$tag-Portable.exe")
           gh release delete $tag --yes 2>$null
           gh release create $tag @files --title $title --notes $notes --target $env:GITHUB_SHA
-
