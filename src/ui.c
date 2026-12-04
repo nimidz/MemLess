@@ -354,6 +354,28 @@ void UI_ApplyLanguage(HWND hwnd)
         SetWindowTextW(g_btnToggleOverview,
                        g_overviewExpanded ? I18N_Get(STR_BTN_DETAILS_OPEN) : I18N_Get(STR_BTN_DETAILS_CLOSE));
     }
+
+    if (g_listOverview)
+    {
+        static const I18nKey kColKeys[4] = { STR_COL_POOL, STR_COL_USED, STR_COL_FREE, STR_COL_LOAD };
+        static const I18nKey kPoolKeys[6] = {
+            STR_POOL_PHYS, STR_POOL_PAGE, STR_POOL_COMMIT,
+            STR_POOL_CACHE, STR_POOL_KPAGED, STR_POOL_KNONPAGED
+        };
+        int i;
+        for (i = 0; i < 4; i++)
+        {
+            LVCOLUMNW lvc;
+            ZeroMemory(&lvc, sizeof(lvc));
+            lvc.mask = LVCF_TEXT;
+            lvc.pszText = (LPWSTR)I18N_Get(kColKeys[i]);
+            ListView_SetColumn(g_listOverview, i, &lvc);
+        }
+        for (i = 0; i < 6; i++)
+        {
+            ListView_SetItemText(g_listOverview, i, 0, (LPWSTR)I18N_Get(kPoolKeys[i]));
+        }
+    }
 }
 
 void UI_SetView(int viewIndex)

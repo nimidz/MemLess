@@ -2,6 +2,7 @@
 #include "i18n.h"
 #include "memory.h"
 #include "resource.h"
+#include "updater.h"
 #include <commctrl.h>
 #include <commdlg.h>
 #include <shellapi.h>
@@ -166,8 +167,6 @@ void Settings_SyncFromConfig(HWND hwndParent, const AppConfig *cfg)
 
     /* Panel 2: General */
     CheckDlgButton(p2, IDC_SET_CHK_STARTUP,       cfg->startWithWindows ? BST_CHECKED : BST_UNCHECKED);
-    CheckDlgButton(p2, IDC_SET_CHK_STARTUP_ADMIN, cfg->startWithWindowsAdmin ? BST_CHECKED : BST_UNCHECKED);
-    EnableWindow(GetDlgItem(p2, IDC_SET_CHK_STARTUP_ADMIN), cfg->startWithWindows);
     CheckDlgButton(p2, IDC_SET_CHK_MINIMIZED,     cfg->startMinimized ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_CONFIRM,       cfg->confirmBeforeClean ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_TOPMOST,       cfg->alwaysOnTop ? BST_CHECKED : BST_UNCHECKED);
@@ -245,7 +244,6 @@ static void ReadFromUI(AppConfig *cfg)
     cfg->hotkeyCode    = (DWORD)SendDlgItemMessageW(p1, IDC_SET_HOTKEY_CTRL, HKM_GETHOTKEY, 0, 0);
 
     cfg->startWithWindows      = (IsDlgButtonChecked(p2, IDC_SET_CHK_STARTUP) == BST_CHECKED);
-    cfg->startWithWindowsAdmin = (IsDlgButtonChecked(p2, IDC_SET_CHK_STARTUP_ADMIN) == BST_CHECKED);
     cfg->startMinimized        = (IsDlgButtonChecked(p2, IDC_SET_CHK_MINIMIZED) == BST_CHECKED);
     cfg->confirmBeforeClean    = (IsDlgButtonChecked(p2, IDC_SET_CHK_CONFIRM) == BST_CHECKED);
     cfg->alwaysOnTop           = (IsDlgButtonChecked(p2, IDC_SET_CHK_TOPMOST) == BST_CHECKED);
@@ -410,23 +408,21 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
         WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 0, 0, 302, 284, IDC_SET_GRP_GEN, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Start with Windows",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 24, 270, 22, IDC_SET_CHK_STARTUP, hFont);
-    MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Run as Admin (skip UAC)",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 32, 50, 250, 22, IDC_SET_CHK_STARTUP_ADMIN, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Start minimized",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 78, 270, 22, IDC_SET_CHK_MINIMIZED, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 52, 270, 22, IDC_SET_CHK_MINIMIZED, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Confirm before flush",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 106, 270, 22, IDC_SET_CHK_CONFIRM, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 80, 270, 22, IDC_SET_CHK_CONFIRM, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Always on top",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 134, 270, 22, IDC_SET_CHK_TOPMOST, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 108, 270, 22, IDC_SET_CHK_TOPMOST, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Tray notifications",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 162, 270, 22, IDC_SET_CHK_BALLOON, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 136, 270, 22, IDC_SET_CHK_BALLOON, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Check for updates automatically",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 190, 270, 22, IDC_SET_CHK_UPDATE, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 164, 270, 22, IDC_SET_CHK_UPDATE, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"STATIC", L"Language:",
-        WS_CHILD | WS_VISIBLE, 0, 14, 226, 96, 20, IDC_SET_LBL_LANG, hFont);
+        WS_CHILD | WS_VISIBLE, 0, 14, 200, 96, 20, IDC_SET_LBL_LANG, hFont);
     hCombo = MakeCtrl(g_catPanels[2], hInst, L"COMBOBOX", L"",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL, 0,
-        118, 223, 170, 180, IDC_SET_COMBO_LANG, hFont);
+        118, 197, 170, 180, IDC_SET_COMBO_LANG, hFont);
     for (i = 0; i < I18N_LANG_COUNT; i++) {
         SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)I18N_GetLanguageName(i));
     }
@@ -509,6 +505,8 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
         WS_CHILD | WS_VISIBLE, 0, 14, 26, 274, 64, IDC_SET_LBL_ADV_INFO, hFont);
     MakeCtrl(g_catPanels[4], hInst, L"BUTTON", L"Open MemLess.ini",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, 14, 100, 130, 26, IDC_SET_BTN_OPEN_INI, hFont);
+    MakeCtrl(g_catPanels[4], hInst, L"BUTTON", L"Check for updates",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, 152, 100, 136, 26, IDC_SET_BTN_CHECK_UPDATE, hFont);
 
     Settings_SyncFromConfig(hwndParent, cfg);
 }
@@ -572,11 +570,11 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
     }
 
     if (id == IDC_SET_BTN_RESET) {
-        if (MessageBoxW(hwndParent, L"Reset all settings to defaults?", L"MemLess",
+        if (MessageBoxW(hwndParent, I18N_Get(STR_MSG_CONFIRM_RESET), L"MemLess",
                         MB_YESNO | MB_ICONQUESTION) == IDYES) {
             ResetAppConfigDefaults(cfg);
             Settings_SyncFromConfig(hwndParent, cfg);
-            SetStartWithWindows(cfg->startWithWindows, cfg->startWithWindowsAdmin);
+            SetStartWithWindows(cfg->startWithWindows);
             SaveAppConfig(cfg);
             PostMessageW(hwndParent, WM_APP_SETTINGS_CHANGED, 0, 0);
         }
@@ -585,6 +583,11 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
 
     if (id == IDC_SET_BTN_BACK) {
         PostMessageW(hwndParent, WM_APP_BACK_OVERVIEW, 0, 0);
+        return TRUE;
+    }
+
+    if (id == IDC_SET_BTN_CHECK_UPDATE) {
+        Updater_CheckNow(hwndParent);
         return TRUE;
     }
 
@@ -665,18 +668,17 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
 
     if (g_syncing) return FALSE;
 
-    if (id == IDC_SET_CHK_STARTUP || id == IDC_SET_CHK_STARTUP_ADMIN) {
-        BOOL checked = (IsDlgButtonChecked(g_catPanels[2], IDC_SET_CHK_STARTUP) == BST_CHECKED);
-        EnableWindow(GetDlgItem(g_catPanels[2], IDC_SET_CHK_STARTUP_ADMIN), checked);
+    if (id == IDC_SET_CHK_STARTUP) {
         ApplyRealtime(hwndParent, cfg);
-        SetStartWithWindows(cfg->startWithWindows, cfg->startWithWindowsAdmin);
+        SetStartWithWindows(cfg->startWithWindows);
         return TRUE;
     }
 
     if ((id == IDC_SET_CHK_AUTOPCT || id == IDC_SET_CHK_AUTOINT ||
          id == IDC_SET_CHK_FULLSCREEN || id == IDC_SET_CHK_HOTKEY ||
          id == IDC_SET_CHK_MINIMIZED || id == IDC_SET_CHK_CONFIRM ||
-         id == IDC_SET_CHK_TOPMOST || id == IDC_SET_CHK_BALLOON) && code == BN_CLICKED) {
+         id == IDC_SET_CHK_TOPMOST || id == IDC_SET_CHK_BALLOON ||
+         id == IDC_SET_CHK_UPDATE) && code == BN_CLICKED) {
         ApplyRealtime(hwndParent, cfg);
         return TRUE;
     }
@@ -733,7 +735,6 @@ void Settings_ApplyLanguage(HWND hwndParent)
     if (g_catPanels[2]) {
         SetDlgItemTextW(g_catPanels[2], IDC_SET_GRP_GEN,           I18N_Get(STR_GRP_GENERAL));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_STARTUP,       I18N_Get(STR_CHK_STARTUP));
-        SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_STARTUP_ADMIN, I18N_Get(STR_CHK_STARTUP_ADMIN));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_MINIMIZED,     I18N_Get(STR_CHK_MINIMIZED));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_CONFIRM,       I18N_Get(STR_CHK_CONFIRM));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_TOPMOST,       I18N_Get(STR_CHK_TOPMOST));
@@ -764,8 +765,9 @@ void Settings_ApplyLanguage(HWND hwndParent)
         PopulateClickCombo(GetDlgItem(g_catPanels[3], IDC_SET_COMBO_MCLICK), FALSE);
     }
     if (g_catPanels[4]) {
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_GRP_ADV,      I18N_Get(STR_GRP_CONFIG_INFO));
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_ADV_INFO, I18N_Get(STR_LBL_ADMIN_NOTE));
-        SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_OPEN_INI, I18N_Get(STR_BTN_OPEN_INI));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_GRP_ADV,          I18N_Get(STR_GRP_CONFIG_INFO));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_ADV_INFO,     I18N_Get(STR_LBL_ADMIN_NOTE));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_OPEN_INI,     I18N_Get(STR_BTN_OPEN_INI));
+        SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_CHECK_UPDATE, I18N_Get(STR_BTN_CHECK_UPDATE));
     }
 }

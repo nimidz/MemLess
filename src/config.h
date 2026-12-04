@@ -23,7 +23,6 @@ typedef struct _AppConfig {
     DWORD autoCleanIntervalMin;
 
     BOOL  startWithWindows;
-    BOOL  startWithWindowsAdmin;
     BOOL  startMinimized;
     BOOL  alwaysOnTop;
     BOOL  showBalloon;
@@ -70,7 +69,7 @@ void SaveAppConfig(const AppConfig *cfg);
 /**
  * Adds or removes MemLess from HKCU\...\Run or Task Scheduler (Skip UAC) for "Start with Windows".
  */
-BOOL SetStartWithWindows(BOOL enable, BOOL asAdmin);
+BOOL SetStartWithWindows(BOOL enable);
 
 /**
  * Registers or unregisters the global flush hotkey.

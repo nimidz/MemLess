@@ -65,24 +65,33 @@ static BOOL ExtractJsonTagName(const char *json, char *outTag, size_t outCap)
     return TRUE;
 }
 
+typedef struct _UpdateCheckParam {
+    HWND hwndNotify;
+    BOOL manual;
+} UpdateCheckParam;
+
 static DWORD WINAPI UpdateCheckThread(LPVOID param)
 {
-    HWND hwndNotify = (HWND)param;
+    UpdateCheckParam *ucp = (UpdateCheckParam *)param;
+    HWND hwndNotify = ucp ? ucp->hwndNotify : NULL;
+    BOOL manual = ucp ? ucp->manual : FALSE;
     HINTERNET hSession = NULL, hConnect = NULL, hRequest = NULL;
     DWORD protocols = WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 |
                       WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_1 |
                       WINHTTP_FLAG_SECURE_PROTOCOL_TLS1;
-    BOOL ok;
+    BOOL ok = FALSE;
     char buf[8192];
     DWORD total = 0, avail = 0, read = 0;
     char tag[64] = {0};
+    BOOL parsed = FALSE;
 
-    Sleep(2500);
+    if (ucp) free(ucp);
+    if (!manual) Sleep(2500);
     if (!IsWindow(hwndNotify)) return 0;
 
     hSession = WinHttpOpen(L"MemLess/1.0.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                            WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
-    if (!hSession) return 0;
+    if (!hSession) goto cleanup;
 
     if (!WinHttpSetOption(hSession, WINHTTP_OPTION_SECURE_PROTOCOLS, &protocols, sizeof(protocols))) {
         protocols = WINHTTP_FLAG_SECURE_PROTOCOL_TLS1;
@@ -116,28 +125,53 @@ static DWORD WINAPI UpdateCheckThread(LPVOID param)
     }
     buf[total] = '\0';
 
-    if (ExtractJsonTagName(buf, tag, sizeof(tag)) && IsRemoteNewer(tag)) {
-        int wlen = MultiByteToWideChar(CP_UTF8, 0, tag, -1, NULL, 0);
-        if (wlen > 0) {
-            WCHAR *wtag = (WCHAR *)malloc((size_t)wlen * sizeof(WCHAR));
-            if (wtag) {
-                MultiByteToWideChar(CP_UTF8, 0, tag, -1, wtag, wlen);
-                if (!PostMessageW(hwndNotify, WM_APP_UPDATE_FOUND, 0, (LPARAM)wtag))
-                    free(wtag);
+    parsed = ExtractJsonTagName(buf, tag, sizeof(tag));
+    if (parsed) {
+        if (IsRemoteNewer(tag)) {
+            int wlen = MultiByteToWideChar(CP_UTF8, 0, tag, -1, NULL, 0);
+            if (wlen > 0) {
+                WCHAR *wtag = (WCHAR *)malloc((size_t)wlen * sizeof(WCHAR));
+                if (wtag) {
+                    MultiByteToWideChar(CP_UTF8, 0, tag, -1, wtag, wlen);
+                    if (!PostMessageW(hwndNotify, WM_APP_UPDATE_FOUND, 0, (LPARAM)wtag))
+                        free(wtag);
+                }
             }
+        } else if (manual) {
+            PostMessageW(hwndNotify, WM_APP_UPDATE_NONE, 0, 0);
         }
+    } else if (manual) {
+        PostMessageW(hwndNotify, WM_APP_UPDATE_ERR, 0, 0);
     }
 
 cleanup:
+    if ((!ok || !parsed) && manual && IsWindow(hwndNotify)) {
+        if (!ok) PostMessageW(hwndNotify, WM_APP_UPDATE_ERR, 0, 0);
+    }
     if (hRequest) WinHttpCloseHandle(hRequest);
     if (hConnect) WinHttpCloseHandle(hConnect);
     if (hSession) WinHttpCloseHandle(hSession);
     return 0;
 }
 
-void Updater_StartBackgroundCheck(HWND hwndNotify)
+static void StartCheckInternal(HWND hwndNotify, BOOL manual)
 {
-    HANDLE hThread = CreateThread(NULL, 0, UpdateCheckThread, (LPVOID)hwndNotify, 0, NULL);
+    UpdateCheckParam *ucp = (UpdateCheckParam *)malloc(sizeof(UpdateCheckParam));
+    HANDLE hThread;
+    if (!ucp) return;
+    ucp->hwndNotify = hwndNotify;
+    ucp->manual = manual;
+    hThread = CreateThread(NULL, 0, UpdateCheckThread, (LPVOID)ucp, 0, NULL);
     if (hThread) CloseHandle(hThread);
+    else free(ucp);
 }
 
+void Updater_StartBackgroundCheck(HWND hwndNotify)
+{
+    StartCheckInternal(hwndNotify, FALSE);
+}
+
+void Updater_CheckNow(HWND hwndNotify)
+{
+    StartCheckInternal(hwndNotify, TRUE);
+}

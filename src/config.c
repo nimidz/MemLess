@@ -2,17 +2,34 @@
 #include "memory.h"
 #include "resource.h"
 #include <commctrl.h>
+#include <shlobj.h>
 #include <stdio.h>
 
 static void GetIniPath(WCHAR *outPath, DWORD cch)
 {
+    WCHAR exePath[MAX_PATH] = {0};
+    WCHAR appData[MAX_PATH] = {0};
     WCHAR *slash;
-    GetModuleFileNameW(NULL, outPath, cch);
-    slash = wcsrchr(outPath, L'\\');
+
+    GetModuleFileNameW(NULL, exePath, MAX_PATH);
+    if ((wcsstr(exePath, L"\\Program Files\\") || wcsstr(exePath, L"\\Program Files (x86)\\")) &&
+        SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, appData)))
+    {
+        WCHAR dir[MAX_PATH];
+        _snwprintf(dir, MAX_PATH, L"%s\\MemLess", appData);
+        dir[MAX_PATH - 1] = L'\0';
+        CreateDirectoryW(dir, NULL);
+        _snwprintf(outPath, cch, L"%s\\MemLess.ini", dir);
+        outPath[cch - 1] = L'\0';
+        return;
+    }
+
+    slash = wcsrchr(exePath, L'\\');
     if (slash)
     {
         *(slash + 1) = L'\0';
-        wcsncat(outPath, L"MemLess.ini", cch - wcslen(outPath) - 1);
+        _snwprintf(outPath, cch, L"%sMemLess.ini", exePath);
+        outPath[cch - 1] = L'\0';
     }
     else
     {
@@ -34,7 +51,6 @@ void ResetAppConfigDefaults(AppConfig *cfg)
     cfg->autoCleanIntervalMin = 30;
 
     cfg->startWithWindows = FALSE;
-    cfg->startWithWindowsAdmin = FALSE;
     cfg->startMinimized = TRUE;
     cfg->alwaysOnTop = FALSE;
     cfg->showBalloon = TRUE;
@@ -94,8 +110,6 @@ void LoadAppConfig(AppConfig *cfg)
         cfg->autoCleanIntervalMin = 1;
 
     cfg->startWithWindows = GetPrivateProfileIntW(L"General", L"StartWithWindows", def.startWithWindows, ini) != 0;
-    cfg->startWithWindowsAdmin =
-        GetPrivateProfileIntW(L"General", L"StartWithWindowsAdmin", def.startWithWindowsAdmin, ini) != 0;
     cfg->startMinimized = GetPrivateProfileIntW(L"General", L"StartMinimized", def.startMinimized, ini) != 0;
     cfg->alwaysOnTop = GetPrivateProfileIntW(L"General", L"AlwaysOnTop", def.alwaysOnTop, ini) != 0;
     cfg->showBalloon = GetPrivateProfileIntW(L"General", L"ShowBalloon", def.showBalloon, ini) != 0;
@@ -153,7 +167,6 @@ void SaveAppConfig(const AppConfig *cfg)
     WriteIntIni(L"AutoClean", L"IntervalMinutes", cfg->autoCleanIntervalMin, ini);
 
     WriteIntIni(L"General", L"StartWithWindows", cfg->startWithWindows ? 1 : 0, ini);
-    WriteIntIni(L"General", L"StartWithWindowsAdmin", cfg->startWithWindowsAdmin ? 1 : 0, ini);
     WriteIntIni(L"General", L"StartMinimized", cfg->startMinimized ? 1 : 0, ini);
     WriteIntIni(L"General", L"AlwaysOnTop", cfg->alwaysOnTop ? 1 : 0, ini);
     WriteIntIni(L"General", L"ShowBalloon", cfg->showBalloon ? 1 : 0, ini);
@@ -203,7 +216,7 @@ static BOOL RunHiddenCmd(LPWSTR cmdLine)
     return (exitCode == 0);
 }
 
-BOOL SetStartWithWindows(BOOL enable, BOOL asAdmin)
+BOOL SetStartWithWindows(BOOL enable)
 {
     HKEY hKey = NULL;
     LONG rc;
@@ -212,14 +225,13 @@ BOOL SetStartWithWindows(BOOL enable, BOOL asAdmin)
 
     GetModuleFileNameW(NULL, rawPath, MAX_PATH);
 
-    if (!enable || !asAdmin)
-    {
-        wcscpy(cmd, L"schtasks.exe /Delete /TN \"MemLess\" /F");
-        RunHiddenCmd(cmd);
-    }
+    wcscpy(cmd, L"schtasks.exe /Delete /TN \"MemLessAdmin\" /F");
+    RunHiddenCmd(cmd);
 
     if (!enable)
     {
+        wcscpy(cmd, L"schtasks.exe /Delete /TN \"MemLess\" /F");
+        RunHiddenCmd(cmd);
         if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_SET_VALUE,
                           &hKey) == ERROR_SUCCESS)
         {
@@ -229,26 +241,12 @@ BOOL SetStartWithWindows(BOOL enable, BOOL asAdmin)
         return TRUE;
     }
 
-    if (asAdmin)
-    {
-        BOOL taskOk = FALSE;
-        _snwprintf(cmd, MAX_PATH + 160,
-                   L"schtasks.exe /Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONCE /SD 01/01/2000 /ST 00:00 /RL HIGHEST /F",
-                   rawPath);
-        cmd[MAX_PATH + 159] = L'\0';
-        taskOk = RunHiddenCmd(cmd);
-        if (!taskOk)
-        {
-            WCHAR params[MAX_PATH + 160];
-            _snwprintf(params, MAX_PATH + 160,
-                       L"/Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONCE /SD 01/01/2000 /ST 00:00 /RL HIGHEST /F",
-                       rawPath);
-            params[MAX_PATH + 159] = L'\0';
-            taskOk = ((INT_PTR)ShellExecuteW(NULL, L"runas", L"schtasks.exe", params, NULL, SW_HIDE) > 32);
-        }
-        if (!taskOk)
-            return FALSE;
-    }
+    _snwprintf(cmd, MAX_PATH + 160,
+               L"schtasks.exe /Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONCE /SD 01/01/2000 /ST 00:00 /RL HIGHEST /F",
+               rawPath);
+    cmd[MAX_PATH + 159] = L'\0';
+    if (!RunHiddenCmd(cmd))
+        return FALSE;
 
     {
         WCHAR exeVal[MAX_PATH + 32];
@@ -257,14 +255,7 @@ BOOL SetStartWithWindows(BOOL enable, BOOL asAdmin)
         if (rc != ERROR_SUCCESS)
             return FALSE;
 
-        if (asAdmin)
-        {
-            _snwprintf(exeVal, MAX_PATH + 32, L"\"%s\" --run-task", rawPath);
-        }
-        else
-        {
-            _snwprintf(exeVal, MAX_PATH + 32, L"\"%s\"", rawPath);
-        }
+        _snwprintf(exeVal, MAX_PATH + 32, L"\"%s\" --run-task", rawPath);
         exeVal[MAX_PATH + 31] = L'\0';
 
         rc = RegSetValueExW(hKey, L"MemLess", 0, REG_SZ, (const BYTE *)exeVal,

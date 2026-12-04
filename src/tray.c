@@ -10,9 +10,7 @@ static BOOL g_trayAdded = FALSE;
 static BOOL g_useTrayGuid = TRUE;
 
 /* Fixed GUID so Windows remembers taskbar pin state across updates */
-static const GUID kMemLessTrayGuid = {
-    0x4d656d4c, 0x6573, 0x7354, { 0x72, 0x61, 0x79, 0x49, 0x63, 0x6f, 0x6e, 0x31 }
-};
+static const GUID kMemLessTrayGuid = {0x4d656d4c, 0x6573, 0x7354, {0x72, 0x61, 0x79, 0x49, 0x63, 0x6f, 0x6e, 0x31}};
 
 static void InitTrayNid(NOTIFYICONDATAW *nid, HWND hwnd, UINT flags)
 {
@@ -327,11 +325,20 @@ void ShowTrayContextMenu(HWND hwnd, const AppConfig *cfg)
         DWORD mins = cfg ? cfg->autoCleanIntervalMin : 30;
         AppendMenuW(hEvery, MF_STRING | (!on ? MF_CHECKED : 0), IDM_TRAY_EVERY_OFF, I18N_Get(STR_TRAY_DISABLED));
         AppendMenuW(hEvery, MF_SEPARATOR, 0, NULL);
-        AppendMenuW(hEvery, MF_STRING | ((on && mins == 5) ? MF_CHECKED : 0), IDM_TRAY_EVERY_5, L"5 min.");
-        AppendMenuW(hEvery, MF_STRING | ((on && mins == 10) ? MF_CHECKED : 0), IDM_TRAY_EVERY_10, L"10 min.");
-        AppendMenuW(hEvery, MF_STRING | ((on && mins == 15) ? MF_CHECKED : 0), IDM_TRAY_EVERY_15, L"15 min.");
-        AppendMenuW(hEvery, MF_STRING | ((on && mins == 30) ? MF_CHECKED : 0), IDM_TRAY_EVERY_30, L"30 min.");
-        AppendMenuW(hEvery, MF_STRING | ((on && mins == 60) ? MF_CHECKED : 0), IDM_TRAY_EVERY_60, L"60 min.");
+        {
+            static const int kMins[5] = { 5, 10, 15, 30, 60 };
+            static const UINT kIds[5] = {
+                IDM_TRAY_EVERY_5, IDM_TRAY_EVERY_10, IDM_TRAY_EVERY_15, IDM_TRAY_EVERY_30, IDM_TRAY_EVERY_60
+            };
+            int j;
+            for (j = 0; j < 5; j++)
+            {
+                WCHAR mTxt[32];
+                _snwprintf(mTxt, 32, I18N_Get(STR_FMT_MIN), kMins[j]);
+                mTxt[31] = L'\0';
+                AppendMenuW(hEvery, MF_STRING | ((on && (int)mins == kMins[j]) ? MF_CHECKED : 0), kIds[j], mTxt);
+            }
+        }
     }
 
     AppendMenuW(hMenu, MF_STRING, IDM_TRAY_SHOW, I18N_Get(STR_TRAY_OPEN));

@@ -69,7 +69,6 @@
 /* Settings - General */
 #define IDC_SET_GRP_GEN 2100
 #define IDC_SET_CHK_STARTUP 2101
-#define IDC_SET_CHK_STARTUP_ADMIN 2104
 #define IDC_SET_CHK_MINIMIZED 2102
 #define IDC_SET_CHK_CONFIRM 2103
 #define IDC_SET_LBL_LANG 2105
@@ -125,6 +124,7 @@
 #define IDC_SET_GRP_ADV 2500
 #define IDC_SET_LBL_ADV_INFO 2501
 #define IDC_SET_BTN_OPEN_INI 2502
+#define IDC_SET_BTN_CHECK_UPDATE 2503
 
 /* Timers & Custom Messages */
 #define IDT_REFRESH_TIMER 1

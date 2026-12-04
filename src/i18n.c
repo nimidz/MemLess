@@ -56,7 +56,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Install", L"Cancel", L"I accept the terms of the License Agreement", L"Destination Folder:", L"Browse...", L"Select options to install:",
         L"Create Desktop shortcut", L"Create Start Menu shortcut", L"Launch MemLess after installation", L"Space required:\r\n~262 KB", L"MemLess has been installed successfully!", L"Welcome to MemLess Setup",
         L"Lightweight Windows memory optimizer & monitor.", L"License Agreement", L"Please review the license terms before installing MemLess.", L"Installation Options", L"Choose the folder and features of MemLess you want to install.", L"Check for updates automatically",
-        L"MemLess Update", L"A new version (%s) is available on GitHub!\n\nOpen the download page now?"
+        L"MemLess Update", L"A new version (%s) is available on GitHub!\n\nOpen the download page now?", L"Freed %s (%lu%% -> %lu%%)", L"Memory flush completed.", L"Reset all settings to defaults?", L"%d min.",
+        L"Check for updates", L"You are using the latest version.", L"Could not check for updates.", L"This wizard will install MemLess v1.0.0 on your computer.\r\n\r\nChoose your preferred language and destination folder below, then click Install.", L"Installation Complete", L"MemLess has been installed on your computer.",
+        L"Thank you for downloading and installing MemLess!\r\n\r\nMemLess is ready to keep your Windows memory fast and clean.", L"Open MemLess", L"Auto-start MemLess after booting", L"Finish"
     },
     /* 1: Arabic */
     {
@@ -75,7 +77,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"تثبيت", L"إلغاء", L"أوافق على شروط اتفاقية الترخيص", L"مجلد التثبيت:", L"استعراض...", L"اختر خيارات التثبيت:",
         L"إنشاء اختصار على سطح المكتب", L"إنشاء اختصار في قائمة ابدأ", L"تشغيل MemLess بعد التثبيت", L"المساحة المطلوبة:\r\n~262 KB", L"تم تثبيت MemLess بنجاح!", L"مرحباً بك في مثبت MemLess",
         L"محسن ومراقب ذاكرة خفيف لنظام ويندوز.", L"اتفاقية الترخيص", L"يرجى مراجعة شروط الترخيص قبل تثبيت MemLess.", L"خيارات التثبيت", L"اختر المجلد والميزات التي تريد تثبيتها.", L"التحقق من التحديثات تلقائياً",
-        L"تحديث MemLess", L"يتوفر إصدار جديد (%s) على GitHub!\n\nهل تريد فتح صفحة التنزيل الآن؟"
+        L"تحديث MemLess", L"يتوفر إصدار جديد (%s) على GitHub!\n\nهل تريد فتح صفحة التنزيل الآن؟", L"تم تحرير %s (%lu%% -> %lu%%)", L"اكتمل تنظيف الذاكرة.", L"إعادة ضبط جميع الإعدادات إلى الافتراضية؟", L"%d د",
+        L"التحقق من التحديثات", L"أنت تستخدم أحدث إصدار.", L"تعذر التحقق من التحديثات.", L"سيقوم هذا المعالج بتثبيت MemLess v1.0.0 على جهازك.\r\n\r\nاختر اللغة ومجلد التثبيت ثم انقر على تثبيت.", L"اكتمل التثبيت", L"تم تثبيت MemLess على جهازك.",
+        L"شكراً لتحميل وتثبيت MemLess!\r\n\r\nالبرنامج جاهز للحفاظ على سرعة ونظافة ذاكرة ويندوز.", L"فتح MemLess", L"تشغيل MemLess تلقائياً عند بدء النظام", L"إنهاء"
     },
     /* 2: Bulgarian */
     {
@@ -94,7 +98,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Инсталирай", L"Отказ", L"Приемам условията на лиценза", L"Папка:", L"Преглед...", L"Изберете опции:",
         L"Пряк път на работния плот", L"Пряк път в меню Старт", L"Стартирай MemLess след инсталация", L"Необходимо място:\r\n~262 KB", L"MemLess е инсталиран успешно!", L"Добре дошли в MemLess",
         L"Лек оптимизатор и монитор на паметта за Windows.", L"Лицензно споразумение", L"Прегледайте лиценза преди инсталиране.", L"Опции за инсталация", L"Изберете папка и компоненти за инсталиране.", L"Автоматична проверка за обновления",
-        L"Обновление на MemLess", L"Налична е нова версия (%s) в GitHub!\n\nДа се отвори ли страницата за изтегляне?"
+        L"Обновление на MemLess", L"Налична е нова версия (%s) в GitHub!\n\nДа се отвори ли страницата за изтегляне?", L"Освободени %s (%lu%% -> %lu%%)", L"Почистването завърши.", L"Нулиране на всички настройки?", L"%d мин.",
+        L"Провери за обновления", L"Използвате най-новата версия.", L"Неуспешна проверка за обновления.", L"Този помощник ще инсталира MemLess v1.0.0.\r\n\r\nИзберете език и папка, след което натиснете Инсталирай.", L"Инсталацията завърши", L"MemLess беше инсталиран успешно.",
+        L"Благодарим ви, че изтеглихте и инсталирахте MemLess!\r\n\r\nMemLess е готов да поддържа паметта ви бърза и чиста.", L"Отвори MemLess", L"Автоматично стартиране с Windows", L"Готово"
     },
     /* 3: Catalan */
     {
@@ -113,7 +119,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Instal·la", L"Cancel·la", L"Accepto els termes de la llicència", L"Carpeta de destí:", L"Navega...", L"Seleccioneu opcions:",
         L"Drecera a l'escriptori", L"Drecera al menú Inici", L"Executa MemLess en acabar", L"Espai necessari:\r\n~262 KB", L"MemLess s'ha instal·lat correctament!", L"Benvingut a MemLess",
         L"Optimitzador i monitor lleuger per a Windows.", L"Acord de llicència", L"Reviseu la llicència abans d'instal·lar.", L"Opcions d'instal·lació", L"Trieu la carpeta i les opcions d'instal·lació.", L"Comprova actualitzacions automàticament",
-        L"Actualització de MemLess", L"Hi ha una nova versió (%s) a GitHub!\n\nVoleu obrir la pàgina de descàrrega?"
+        L"Actualització de MemLess", L"Hi ha una nova versió (%s) a GitHub!\n\nVoleu obrir la pàgina de descàrrega?", L"Alliberat %s (%lu%% -> %lu%%)", L"Neteja de memòria completada.", L"Reiniciar totes les opcions?", L"%d min.",
+        L"Cerca actualitzacions", L"Teniu la darrera versió.", L"No s'han pogut cercar actualitzacions.", L"Aquest assistent instal·larà MemLess v1.0.0.\r\n\r\nTrieu l'idioma i la carpeta de destí i feu clic a Instal·la.", L"Instal·lació completada", L"MemLess s'ha instal·lat al vostre equip.",
+        L"Gràcies per descarregar i instal·lar MemLess!\r\n\r\nMemLess ja està llest per optimitzar la memòria.", L"Obre MemLess", L"Inicia automàticament en arrencar", L"Finalitza"
     },
     /* 4: Chinese (Simplified) */
     {
@@ -132,7 +140,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"安装", L"取消", L"我接受许可协议中的条款", L"目标文件夹:", L"浏览...", L"选择安装选项:",
         L"创建桌面快捷方式", L"创建开始菜单快捷方式", L"安装完成后启动 MemLess", L"所需空间:\r\n~262 KB", L"MemLess 已成功安装！", L"欢迎使用 MemLess 安装向导",
         L"轻量级 Windows 内存优化与监控工具。", L"许可协议", L"安装前请仔细阅读许可协议条款。", L"安装选项", L"选择安装目录和要安装的组件。", L"自动检查更新",
-        L"MemLess 更新", L"GitHub 上有新版本 (%s) 可用！\n\n是否立即打开下载页面？"
+        L"MemLess 更新", L"GitHub 上有新版本 (%s) 可用！\n\n是否立即打开下载页面？", L"已释放 %s (%lu%% -> %lu%%)", L"内存清理完成。", L"确定将所有设置恢复为默认？", L"%d 分钟",
+        L"检查更新", L"当前已是最新版本。", L"无法检查更新。", L"本向导将在您的计算机上安装 MemLess v1.0.0。\r\n\r\n请选择语言和目标文件夹，然后点击安装。", L"安装完成", L"MemLess 已安装到您的计算机。",
+        L"感谢您下载并安装 MemLess！\r\n\r\nMemLess 已准备就绪，让您的 Windows 内存保持快速与整洁。", L"打开 MemLess", L"开机后自动启动 MemLess", L"完成"
     },
     /* 5: Chinese (Traditional) */
     {
@@ -151,7 +161,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"安裝", L"取消", L"我接受授權合約條款", L"目標資料夾:", L"瀏覽...", L"選擇安裝選項:",
         L"建立桌面捷徑", L"建立開始功能表捷徑", L"安裝完成後啟動 MemLess", L"所需空間:\r\n~262 KB", L"MemLess 安裝完成！", L"歡迎使用 MemLess 安裝精靈",
         L"輕量級 Windows 記憶體優化與監控工具。", L"授權合約", L"安裝前請檢閱授權條款。", L"安裝選項", L"選擇安裝資料夾與功能項目。", L"自動檢查更新",
-        L"MemLess 更新", L"GitHub 上有新版本 (%s) 可用！\n\n是否立即開啟下載頁面？"
+        L"MemLess 更新", L"GitHub 上有新版本 (%s) 可用！\n\n是否立即開啟下載頁面？", L"已釋放 %s (%lu%% -> %lu%%)", L"記憶體清理完成。", L"確定將所有設定重設為預設值？", L"%d 分鐘",
+        L"檢查更新", L"目前已是最新版本。", L"無法檢查更新。", L"此精靈將在您的電腦上安裝 MemLess v1.0.0。\r\n\r\n請選擇語言與目標資料夾，然後按一下安裝。", L"安裝完成", L"MemLess 已安裝至您的電腦。",
+        L"感謝您下載並安裝 MemLess！\r\n\r\nMemLess 已準備就緒，讓您的 Windows 記憶體保持流暢。", L"開啟 MemLess", L"開機後自動啟動 MemLess", L"完成"
     },
     /* 6: Czech */
     {
@@ -170,7 +182,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Instalovat", L"Zrušit", L"Přijímám podmínky licenční smlouvy", L"Cílová složka:", L"Procházet...", L"Vyberte možnosti instalace:",
         L"Vytvořit zástupce na ploše", L"Vytvořit zástupce v nabídce Start", L"Spustit MemLess po instalaci", L"Potřebné místo:\r\n~262 KB", L"MemLess byl úspěšně nainstalován!", L"Vítejte v instalaci MemLess",
         L"Lehký optimalizátor a monitor paměti pro Windows.", L"Licenční smlouva", L"Před instalací si prosím přečtěte licenční podmínky.", L"Možnosti instalace", L"Zvolte složku a součásti k instalaci.", L"Automaticky kontrolovat aktualizace",
-        L"Aktualizace MemLess", L"Na GitHubu je dostupná nová verze (%s)!\n\nOtevřít stránku ke stažení?"
+        L"Aktualizace MemLess", L"Na GitHubu je dostupná nová verze (%s)!\n\nOtevřít stránku ke stažení?", L"Uvolněno %s (%lu%% -> %lu%%)", L"Čištění paměti dokončeno.", L"Obnovit všechna nastavení?", L"%d min.",
+        L"Zkontrolovat aktualizace", L"Používáte nejnovější verzi.", L"Nepodařilo se zkontrolovat aktualizace.", L"Tento průvodce nainstaluje MemLess v1.0.0.\r\n\r\nZvolte jazyk a cílovou složku a klikněte na Instalovat.", L"Instalace dokončena", L"MemLess byl úspěšně nainstalován.",
+        L"Děkujeme za stažení a instalaci MemLess!\r\n\r\nMemLess je připraven udržovat vaši paměť čistou.", L"Otevřít MemLess", L"Automaticky spustit po startu", L"Dokončit"
     },
     /* 7: Dutch */
     {
@@ -189,7 +203,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Installeren", L"Annuleren", L"Ik ga akkoord met de licentieovereenkomst", L"Doelmap:", L"Bladeren...", L"Kies installatieopties:",
         L"Bureaubladsnelkoppeling maken", L"Startmenusnelkoppeling maken", L"MemLess starten na installatie", L"Benodigde ruimte:\r\n~262 KB", L"MemLess is succesvol geïnstalleerd!", L"Welkom bij MemLess Setup",
         L"Lichtgewicht Windows geheugenoptimalisatie & monitor.", L"Licentieovereenkomst", L"Lees de licentievoorwaarden voordat u installeert.", L"Installatieopties", L"Kies de map en onderdelen die u wilt installeren.", L"Automatisch controleren op updates",
-        L"MemLess Update", L"Er is een nieuwe versie (%s) beschikbaar op GitHub!\n\nNu de downloadpagina openen?"
+        L"MemLess Update", L"Er is een nieuwe versie (%s) beschikbaar op GitHub!\n\nNu de downloadpagina openen?", L"%s vrijgemaakt (%lu%% -> %lu%%)", L"Geheugen opschonen voltooid.", L"Alle instellingen herstellen?", L"%d min.",
+        L"Controleren op updates", L"U gebruikt de nieuwste versie.", L"Kan niet controleren op updates.", L"Deze wizard installeert MemLess v1.0.0.\r\n\r\nKies uw taal en doelmap en klik op Installeren.", L"Installatie voltooid", L"MemLess is op uw computer geïnstalleerd.",
+        L"Bedankt voor het downloaden en installeren van MemLess!\r\n\r\nMemLess is klaar om uw Windows-geheugen snel en schoon te houden.", L"MemLess openen", L"Automatisch starten na opstarten", L"Voltooien"
     },
     /* 8: French */
     {
@@ -208,7 +224,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Installer", L"Annuler", L"J'accepte les termes du contrat de licence", L"Dossier de destination :", L"Parcourir...", L"Choisir les options :",
         L"Raccourci sur le Bureau", L"Raccourci menu Démarrer", L"Lancer MemLess après installation", L"Espace requis :\r\n~262 KB", L"MemLess a été installé avec succès !", L"Bienvenue dans MemLess",
         L"Optimiseur et moniteur mémoire léger pour Windows.", L"Contrat de licence", L"Veuillez lire la licence avant d'installer MemLess.", L"Options d'installation", L"Choisissez le dossier et les options d'installation.", L"Vérifier les mises à jour automatiquement",
-        L"Mise à jour MemLess", L"Une nouvelle version (%s) est disponible sur GitHub !\n\nOuvrir la page de téléchargement ?"
+        L"Mise à jour MemLess", L"Une nouvelle version (%s) est disponible sur GitHub !\n\nOuvrir la page de téléchargement ?", L"%s libérés (%lu%% -> %lu%%)", L"Nettoyage de la mémoire terminé.", L"Réinitialiser tous les paramètres ?", L"%d min.",
+        L"Vérifier les mises à jour", L"Vous utilisez la dernière version.", L"Impossible de vérifier les mises à jour.", L"Cet assistant va installer MemLess v1.0.0.\r\n\r\nChoisissez la langue et le dossier, puis cliquez sur Installer.", L"Installation terminée", L"MemLess a été installé sur votre ordinateur.",
+        L"Merci d'avoir téléchargé et installé MemLess !\r\n\r\nMemLess est prêt à garder votre mémoire Windows rapide et propre.", L"Ouvrir MemLess", L"Démarrer automatiquement au démarrage", L"Terminer"
     },
     /* 9: German */
     {
@@ -227,7 +245,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Installieren", L"Abbrechen", L"Ich akzeptiere die Lizenzbedingungen", L"Zielordner:", L"Durchsuchen...", L"Installationsoptionen:",
         L"Desktop-Verknüpfung erstellen", L"Startmenü-Verknüpfung erstellen", L"MemLess nach Installation starten", L"Speicherbedarf:\r\n~262 KB", L"MemLess wurde erfolgreich installiert!", L"Willkommen bei MemLess",
         L"Leichter Windows-Speicheroptimierer & Monitor.", L"Lizenzvertrag", L"Bitte lesen Sie die Lizenzbedingungen vor der Installation.", L"Installationsoptionen", L"Wählen Sie Zielordner und gewünschte Optionen.", L"Automatisch nach Updates suchen",
-        L"MemLess-Update", L"Eine neue Version (%s) ist auf GitHub verfügbar!\n\nDownload-Seite jetzt öffnen?"
+        L"MemLess-Update", L"Eine neue Version (%s) ist auf GitHub verfügbar!\n\nDownload-Seite jetzt öffnen?", L"%s freigegeben (%lu%% -> %lu%%)", L"Speicherbereinigung abgeschlossen.", L"Alle Einstellungen zurücksetzen?", L"%d Min.",
+        L"Nach Updates suchen", L"Sie verwenden die neueste Version.", L"Update-Prüfung fehlgeschlagen.", L"Dieser Assistent installiert MemLess v1.0.0.\r\n\r\nWählen Sie Sprache und Zielordner und klicken Sie auf Installieren.", L"Installation abgeschlossen", L"MemLess wurde auf Ihrem PC installiert.",
+        L"Vielen Dank für das Herunterladen und Installieren von MemLess!\r\n\r\nMemLess hält Ihren Windows-Speicher jetzt schnell und sauber.", L"MemLess öffnen", L"Nach dem Systemstart automatisch starten", L"Fertigstellen"
     },
     /* 10: Hebrew */
     {
@@ -246,7 +266,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"התקן", L"ביטול", L"אני מסכים לתנאי הרישיון", L"תיקיית יעד:", L"עיון...", L"בחר אפשרויות התקנה:",
         L"צור קיצור דרך בשולחן העבודה", L"צור קיצור דרך בתפריט התחלה", L"הפעל את MemLess לאחר ההתקנה", L"נפח נדרש:\r\n~262 KB", L"MemLess הותקן בהצלחה!", L"ברוכים הבאים להתקנת MemLess",
         L"כלי קל לניטור ומיטוב זיכרון ב-Windows.", L"הסכם רישיון", L"עיין בתנאי הרישיון לפני ההתקנה.", L"אפשרויות התקנה", L"בחר תיקייה ורכיבים להתקנה.", L"בדוק עדכונים באופן אוטומטי",
-        L"עדכון MemLess", L"גרסה חדשה (%s) זמינה ב-GitHub!\n\nלפתוח את דף ההורדה כעת?"
+        L"עדכון MemLess", L"גרסה חדשה (%s) זמינה ב-GitHub!\n\nלפתוח את דף ההורדה כעת?", L"שוחרר %s (%lu%% -> %lu%%)", L"ניקוי הזיכרון הושלם.", L"לאפס את כל ההגדרות?", L"%d דק'",
+        L"בדוק עדכונים", L"אתה משתמש בגרסה העדכנית.", L"בדיקת העדכונים נכשלה.", L"אשף זה יתקין את MemLess v1.0.0.\r\n\r\nבחר שפה ותיקיית יעד ולחץ על התקן.", L"ההתקנה הושלמה", L"MemLess הותקן בהצלחה במחשב שלך.",
+        L"תודה שהורדת והתקנת את MemLess!\r\n\r\nMemLess מוכן לשמור על הזיכרון שלך מהיר ונקי.", L"פתח את MemLess", L"הפעל אוטומטית בהפעלת המערכת", L"סיום"
     },
     /* 11: Hungarian */
     {
@@ -265,7 +287,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Telepítés", L"Mégse", L"Elfogadom a licencszerződés feltételeit", L"Célmappa:", L"Tallózás...", L"Telepítési opciók:",
         L"Asztali parancsikon létrehozása", L"Start menü parancsikon létrehozása", L"MemLess indítása telepítés után", L"Helyigény:\r\n~262 KB", L"A MemLess telepítése sikeres!", L"Üdvözli a MemLess telepítő",
         L"Könnyű Windows memóriaoptimalizáló és monitor.", L"Licencszerződés", L"Telepítés előtt olvassa el a licencfeltételeket.", L"Telepítési beállítások", L"Válassza ki a célmappát és az összetevőket.", L"Frissítések automatikus keresése",
-        L"MemLess frissítés", L"Új verzió (%s) érhető el a GitHubon!\n\nMegnyitja a letöltési oldalt?"
+        L"MemLess frissítés", L"Új verzió (%s) érhető el a GitHubon!\n\nMegnyitja a letöltési oldalt?", L"%s felszabadítva (%lu%% -> %lu%%)", L"Memória tisztítása kész.", L"Minden beállítás visszaállítása?", L"%d perc",
+        L"Frissítések keresése", L"A legújabb verziót használja.", L"Nem sikerült frissítést keresni.", L"Ez a varázsló telepíti a MemLess v1.0.0 programot.\r\n\r\nVálasszon nyelvet és mappát, majd kattintson a Telepítésre.", L"Telepítés kész", L"A MemLess sikeresen telepítve lett.",
+        L"Köszönjük, hogy letöltötte és telepítette a MemLess-t!\r\n\r\nA program készen áll a memória optimalizálására.", L"MemLess megnyitása", L"Automatikus indítás rendszerindításkor", L"Befejezés"
     },
     /* 12: Indonesian */
     {
@@ -284,7 +308,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Pasang", L"Batal", L"Saya menyetujui ketentuan Perjanjian Lisensi", L"Folder Tujuan:", L"Telusuri...", L"Pilih opsi pemasangan:",
         L"Buat pintasan Desktop", L"Buat pintasan Start Menu", L"Jalankan MemLess setelah dipasang", L"Ruang dibutuhkan:\r\n~262 KB", L"MemLess berhasil dipasang!", L"Selamat Datang di Pemasang MemLess",
         L"Pengoptimal & pemantau memori Windows yang ringan.", L"Perjanjian Lisensi", L"Harap tinjau ketentuan lisensi sebelum memasang MemLess.", L"Opsi Pemasangan", L"Pilih folder tujuan dan fitur yang ingin dipasang.", L"Periksa pembaruan secara otomatis",
-        L"Pembaruan MemLess", L"Versi baru (%s) tersedia di GitHub!\n\nBuka halaman unduhan sekarang?"
+        L"Pembaruan MemLess", L"Versi baru (%s) tersedia di GitHub!\n\nBuka halaman unduhan sekarang?", L"Dibebaskan %s (%lu%% -> %lu%%)", L"Pembersihan memori selesai.", L"Kembalikan semua pengaturan ke awal?", L"%d mnt.",
+        L"Periksa pembaruan", L"Anda sudah menggunakan versi terbaru.", L"Gagal memeriksa pembaruan.", L"Wizard ini akan memasang MemLess v1.0.0 di komputer Anda.\r\n\r\nPilih bahasa dan folder tujuan di bawah ini, lalu klik Pasang.", L"Pemasangan Selesai", L"MemLess telah terpasang di komputer Anda.",
+        L"Terima kasih telah mengunduh dan memasang MemLess!\r\n\r\nMemLess siap menjaga memori Windows Anda tetap ringan, cepat, dan optimal.", L"Buka MemLess", L"Jalankan otomatis setelah booting", L"Selesai"
     },
     /* 13: Italian */
     {
@@ -303,7 +329,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Installa", L"Annulla", L"Accetto i termini del contratto di licenza", L"Cartella di destinazione:", L"Sfoglia...", L"Seleziona opzioni:",
         L"Crea collegamento sul Desktop", L"Crea collegamento nel menu Start", L"Avvia MemLess dopo l'installazione", L"Spazio richiesto:\r\n~262 KB", L"MemLess installato con successo!", L"Benvenuti in MemLess Setup",
         L"Ottimizzatore e monitor memoria leggero per Windows.", L"Contratto di licenza", L"Esamina la licenza prima di installare MemLess.", L"Opzioni di installazione", L"Scegli la cartella e le funzioni da installare.", L"Controlla aggiornamenti automaticamente",
-        L"Aggiornamento MemLess", L"È disponibile una nuova versione (%s) su GitHub!\n\nAprire la pagina di download?"
+        L"Aggiornamento MemLess", L"È disponibile una nuova versione (%s) su GitHub!\n\nAprire la pagina di download?", L"Liberati %s (%lu%% -> %lu%%)", L"Pulizia memoria completata.", L"Ripristinare tutte le impostazioni?", L"%d min.",
+        L"Controlla aggiornamenti", L"Stai usando la versione più recente.", L"Impossibile verificare gli aggiornamenti.", L"Questa procedura installerà MemLess v1.0.0.\r\n\r\nScegli la lingua e la cartella di destinazione, poi clicca Installa.", L"Installazione completata", L"MemLess è stato installato sul computer.",
+        L"Grazie per aver scaricato e installato MemLess!\r\n\r\nMemLess è pronto per mantenere la memoria veloce e pulita.", L"Apri MemLess", L"Avvia automaticamente all'avvio", L"Fine"
     },
     /* 14: Japanese */
     {
@@ -322,7 +350,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"インストール", L"キャンセル", L"ライセンス条項に同意する", L"インストール先:", L"参照...", L"インストールオプション:",
         L"デスクトップにショートカットを作成", L"スタートメニューに登録", L"完了後に MemLess を起動", L"必要容量:\r\n~262 KB", L"MemLess のインストールが完了しました！", L"MemLess セットアップへようこそ",
         L"軽量な Windows メモリ最適化・監視ツール。", L"ライセンス契約", L"インストール前にライセンス条項をご確認ください。", L"インストールオプション", L"インストール先とオプションを選択してください。", L"更新を自動的に確認する",
-        L"MemLess アップデート", L"新しいバージョン (%s) が GitHub にあります！\n\nダウンロードページを開きますか？"
+        L"MemLess アップデート", L"新しいバージョン (%s) が GitHub にあります！\n\nダウンロードページを開きますか？", L"%s を解放 (%lu%% -> %lu%%)", L"メモリ解放が完了しました。", L"すべての設定をリセットしますか？", L"%d 分",
+        L"更新を確認", L"最新バージョンを使用しています。", L"更新の確認に失敗しました。", L"このウィザードは MemLess v1.0.0 をインストールします。\r\n\r\n言語とインストール先を選択して「インストール」をクリックしてください。", L"インストール完了", L"MemLess のインストールが完了しました。",
+        L"MemLess をダウンロードしていただきありがとうございます！\r\n\r\nWindows のメモリを快適に保つ準備が整いました。", L"MemLess を開く", L"起動時に自動で開始する", L"完了"
     },
     /* 15: Kazakh */
     {
@@ -341,7 +371,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Орнату", L"Болдырмау", L"Лицензия шарттарын қабылдаймын", L"Орнату қалтасы:", L"Шолу...", L"Орнату опциялары:",
         L"Жұмыс үстелінде жарлық жасау", L"Бастау мәзірінде жарлық жасау", L"Орнатудан кейін MemLess іске қосу", L"Қажетті орын:\r\n~262 KB", L"MemLess сәтті орнатылды!", L"MemLess орнатушысына қош келдіңіз",
         L"Windows жадын оңтайландыру және бақылау құралы.", L"Лицензиялық келісім", L"Орнату алдында лицензия шарттарын оқыңыз.", L"Орнату опциялары", L"Орнату қалтасын және параметрлерді таңдаңыз.", L"Жаңартуларды автоматты түрде тексеру",
-        L"MemLess жаңартуы", L"GitHub-та жаңа нұсқа (%s) қолжетімді!\n\nЖүктеу бетін ашу керек пе?"
+        L"MemLess жаңартуы", L"GitHub-та жаңа нұсқа (%s) қолжетімді!\n\nЖүктеу бетін ашу керек пе?", L"%s босатылды (%lu%% -> %lu%%)", L"Жадты тазалау аяқталды.", L"Барлық баптауларды қалпына келтіру?", L"%d мин.",
+        L"Жаңартуды тексеру", L"Сізде соңғы нұсқа орнатылған.", L"Жаңартуды тексеру сәтсіз.", L"Бұл шебер MemLess v1.0.0 бағдарламасын орнатады.\r\n\r\nТілді және қалтаны таңдап, Орнату түймесін басыңыз.", L"Орнату аяқталды", L"MemLess компьютеріңізге орнатылды.",
+        L"MemLess бағдарламасын жүктеп, орнатқаныңыз үшін рахмет!\r\n\r\nБағдарлама жадты таза ұстауға дайын.", L"MemLess ашу", L"Жүйе қосылғанда автоматты іске қосу", L"Дайын"
     },
     /* 16: Korean */
     {
@@ -360,7 +392,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"설치", L"취소", L"라이선스 계약 조건에 동의합니다", L"설치 폴더:", L"찾아보기...", L"설치 옵션 선택:",
         L"바탕 화면 바로 가기 만들기", L"시작 메뉴 바로 가기 만들기", L"설치 후 MemLess 실행", L"필요 공간:\r\n~262 KB", L"MemLess가 성공적으로 설치되었습니다!", L"MemLess 설치 마법사",
         L"가벼운 Windows 메모리 최적화 및 모니터.", L"라이선스 계약", L"설치하기 전에 라이선스 약관을 검토하세요.", L"설치 옵션", L"설치할 폴더와 옵션을 선택하세요.", L"자동으로 업데이트 확인",
-        L"MemLess 업데이트", L"GitHub에 새 버전(%s)이 있습니다!\n\n다운로드 페이지를 여시겠습니까?"
+        L"MemLess 업데이트", L"GitHub에 새 버전(%s)이 있습니다!\n\n다운로드 페이지를 여시겠습니까?", L"%s 확보됨 (%lu%% -> %lu%%)", L"메모리 정리가 완료되었습니다.", L"모든 설정을 초기화하시겠습니까?", L"%d분",
+        L"업데이트 확인", L"최신 버전을 사용 중입니다.", L"업데이트를 확인할 수 없습니다.", L"이 마법사는 MemLess v1.0.0을 설치합니다.\r\n\r\n언어와 설치 폴더를 선택한 후 설치를 클릭하세요.", L"설치 완료", L"MemLess가 컴퓨터에 설치되었습니다.",
+        L"MemLess를 다운로드하고 설치해 주셔서 감사합니다!\r\n\r\nWindows 메모리를 빠르고 깔끔하게 유지할 준비가 되었습니다.", L"MemLess 열기", L"부팅 후 자동 시작", L"마침"
     },
     /* 17: Persian */
     {
@@ -379,7 +413,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"نصب", L"لغو", L"شرایط توافق‌نامه مجوز را می‌پذیرم", L"پوشه مقصد:", L"مرور...", L"گزینه‌های نصب را انتخاب کنید:",
         L"ایجاد میانبر دسکتاپ", L"ایجاد میانبر منوی استارت", L"اجرای MemLess پس از نصب", L"فضای مورد نیاز:\r\n~262 KB", L"MemLess با موفقیت نصب شد!", L"به نصب MemLess خوش آمدید",
         L"بهینه‌ساز و پایشگر سبک حافظه ویندوز.", L"توافق‌نامه مجوز", L"پیش از نصب، شرایط مجوز را مطالعه کنید.", L"گزینه‌های نصب", L"پوشه و امکانات مورد نظر را انتخاب کنید.", L"بررسی خودکار به‌روزرسانی‌ها",
-        L"به‌روزرسانی MemLess", L"نسخه جدید (%s) در GitHub موجود است!\n\nصفحه دانلود باز شود؟"
+        L"به‌روزرسانی MemLess", L"نسخه جدید (%s) در GitHub موجود است!\n\nصفحه دانلود باز شود؟", L"%s آزاد شد (%lu%% -> %lu%%)", L"پاکسازی حافظه انجام شد.", L"بازنشانی تمام تنظیمات؟", L"%d دقیقه",
+        L"بررسی به‌روزرسانی", L"شما از آخرین نسخه استفاده می‌کنید.", L"بررسی به‌روزرسانی ناموفق بود.", L"این راهنما MemLess v1.0.0 را نصب می‌کند.\r\n\r\nزبان و پوشه مقصد را انتخاب کرده و نصب را بزنید.", L"نصب کامل شد", L"MemLess روی رایانه شما نصب شد.",
+        L"از دانلود و نصب MemLess سپاسگزاریم!\r\n\r\nبرنامه آماده بهینه‌سازی حافظه ویندوز شماست.", L"باز کردن MemLess", L"اجرای خودکار پس از بالا آمدن سیستم", L"پایان"
     },
     /* 18: Polish */
     {
@@ -398,7 +434,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Instaluj", L"Anuluj", L"Akceptuję warunki umowy licencyjnej", L"Folder docelowy:", L"Przeglądaj...", L"Wybierz opcje instalacji:",
         L"Utwórz skrót na Pulpicie", L"Utwórz skrót w menu Start", L"Uruchom MemLess po instalacji", L"Wymagane miejsce:\r\n~262 KB", L"MemLess został pomyślnie zainstalowany!", L"Witamy w instalatorze MemLess",
         L"Lekki optymalizator i monitor pamięci dla Windows.", L"Umowa licencyjna", L"Przeczytaj warunki licencji przed instalacją.", L"Opcje instalacji", L"Wybierz folder docelowy oraz składniki.", L"Automatycznie sprawdzaj aktualizacje",
-        L"Aktualizacja MemLess", L"Nowa wersja (%s) jest dostępna na GitHubie!\n\nOtworzyć stronę pobierania?"
+        L"Aktualizacja MemLess", L"Nowa wersja (%s) jest dostępna na GitHubie!\n\nOtworzyć stronę pobierania?", L"Zwolniono %s (%lu%% -> %lu%%)", L"Czyszczenie pamięci zakończone.", L"Przywrócić ustawienia domyślne?", L"%d min.",
+        L"Sprawdź aktualizacje", L"Używasz najnowszej wersji.", L"Nie można sprawdzić aktualizacji.", L"Kreator zainstaluje MemLess v1.0.0.\r\n\r\nWybierz język oraz folder docelowy i kliknij Instaluj.", L"Instalacja zakończona", L"MemLess został zainstalowany.",
+        L"Dziękujemy za pobranie i zainstalowanie MemLess!\r\n\r\nProgram jest gotowy do utrzymywania czystej pamięci.", L"Otwórz MemLess", L"Uruchamiaj automatycznie po starcie", L"Zakończ"
     },
     /* 19: Portuguese (Brazil) */
     {
@@ -417,7 +455,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Instalar", L"Cancelar", L"Eu aceito os termos do Contrato de Licença", L"Pasta de destino:", L"Procurar...", L"Opções de instalação:",
         L"Criar atalho na Área de Trabalho", L"Criar atalho no Menu Iniciar", L"Iniciar MemLess após instalar", L"Espaço necessário:\r\n~262 KB", L"MemLess instalado com sucesso!", L"Bem-vindo ao MemLess Setup",
         L"Otimizador e monitor de memória leve para Windows.", L"Contrato de Licença", L"Revise os termos da licença antes de instalar.", L"Opções de Instalação", L"Escolha a pasta e os recursos desejados.", L"Verificar atualizações automaticamente",
-        L"Atualização do MemLess", L"Uma nova versão (%s) está disponível no GitHub!\n\nAbrir a página de download?"
+        L"Atualização do MemLess", L"Uma nova versão (%s) está disponível no GitHub!\n\nAbrir a página de download?", L"%s liberados (%lu%% -> %lu%%)", L"Limpeza de memória concluída.", L"Redefinir todas as configurações?", L"%d min.",
+        L"Verificar atualizações", L"Você já está na versão mais recente.", L"Não foi possível verificar atualizações.", L"Este assistente instalará o MemLess v1.0.0.\r\n\r\nEscolha o idioma e a pasta de destino e clique em Instalar.", L"Instalação Concluída", L"O MemLess foi instalado no seu computador.",
+        L"Obrigado por baixar e instalar o MemLess!\r\n\r\nO MemLess está pronto para manter sua memória rápida e limpa.", L"Abrir MemLess", L"Iniciar automaticamente após ligar", L"Concluir"
     },
     /* 20: Portuguese */
     {
@@ -436,7 +476,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Instalar", L"Cancelar", L"Aceito os termos do Contrato de Licença", L"Pasta de destino:", L"Procurar...", L"Opções de instalação:",
         L"Criar atalho no Ambiente de Trabalho", L"Criar atalho no Menu Iniciar", L"Iniciar MemLess após instalar", L"Espaço necessário:\r\n~262 KB", L"MemLess instalado com sucesso!", L"Bem-vindo ao MemLess Setup",
         L"Otimizador e monitor de memória leve para Windows.", L"Contrato de Licença", L"Reveja os termos da licença antes de instalar.", L"Opções de Instalação", L"Escolha a pasta e as opções pretendidas.", L"Procurar atualizações automaticamente",
-        L"Atualização do MemLess", L"Está disponível uma nova versão (%s) no GitHub!\n\nAbrir a página de transferência?"
+        L"Atualização do MemLess", L"Está disponível uma nova versão (%s) no GitHub!\n\nAbrir a página de transferência?", L"%s libertados (%lu%% -> %lu%%)", L"Limpeza de memória concluída.", L"Repor todas as definições?", L"%d min.",
+        L"Procurar atualizações", L"Já tem a versão mais recente.", L"Não foi possível procurar atualizações.", L"Este assistente irá instalar o MemLess v1.0.0.\r\n\r\nEscolha o idioma e a pasta e clique em Instalar.", L"Instalação Concluída", L"O MemLess foi instalado no seu computador.",
+        L"Obrigado por transferir e instalar o MemLess!\r\n\r\nO MemLess está pronto para manter a memória rápida e limpa.", L"Abrir MemLess", L"Iniciar automaticamente após o arranque", L"Concluir"
     },
     /* 21: Romanian */
     {
@@ -455,7 +497,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Instalare", L"Anulare", L"Accept termenii acordului de licență", L"Dosar destinație:", L"Răsfoire...", L"Opțiuni instalare:",
         L"Creează scurtătură pe Desktop", L"Creează scurtătură în Start Menu", L"Pornește MemLess după instalare", L"Spațiu necesar:\r\n~262 KB", L"MemLess a fost instalat cu succes!", L"Bun venit la MemLess Setup",
         L"Optimizator și monitor ușor de memorie pentru Windows.", L"Acord de licență", L"Consultați termenii licenței înainte de instalare.", L"Opțiuni de instalare", L"Alegeți folderul și opțiunile dorite.", L"Verifică automat actualizările",
-        L"Actualizare MemLess", L"O nouă versiune (%s) este disponibilă pe GitHub!\n\nDeschideți pagina de descărcare?"
+        L"Actualizare MemLess", L"O nouă versiune (%s) este disponibilă pe GitHub!\n\nDeschideți pagina de descărcare?", L"Eliberat %s (%lu%% -> %lu%%)", L"Curățarea memoriei s-a încheiat.", L"Resetați toate setările?", L"%d min.",
+        L"Caută actualizări", L"Folosiți cea mai recentă versiune.", L"Nu s-au putut verifica actualizările.", L"Acest expert va instala MemLess v1.0.0.\r\n\r\nAlegeți limba și dosarul destinație, apoi apăsați Instalare.", L"Instalare finalizată", L"MemLess a fost instalat pe computer.",
+        L"Vă mulțumim că ați descărcat și instalat MemLess!\r\n\r\nMemLess este gata să mențină memoria rapidă și curată.", L"Deschide MemLess", L"Pornire automată după boot", L"Finalizare"
     },
     /* 22: Russian */
     {
@@ -474,7 +518,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Установить", L"Отмена", L"Я принимаю условия лицензионного соглашения", L"Папка установки:", L"Обзор...", L"Выберите параметры:",
         L"Ярлык на рабочем столе", L"Ярлык в меню Пуск", L"Запустить MemLess после установки", L"Требуется места:\r\n~262 KB", L"MemLess успешно установлен!", L"Добро пожаловать в MemLess",
         L"Легкий оптимизатор и монитор памяти для Windows.", L"Лицензионное соглашение", L"Пожалуйста, ознакомьтесь с лицензией перед установкой.", L"Параметры установки", L"Выберите папку и компоненты для установки.", L"Автоматически проверять обновления",
-        L"Обновление MemLess", L"Доступна новая версия (%s) на GitHub!\n\nОткрыть страницу загрузки?"
+        L"Обновление MemLess", L"Доступна новая версия (%s) на GitHub!\n\nОткрыть страницу загрузки?", L"Освобождено %s (%lu%% -> %lu%%)", L"Очистка памяти завершена.", L"Сбросить все настройки?", L"%d мин.",
+        L"Проверить обновления", L"У вас установлена последняя версия.", L"Не удалось проверить обновления.", L"Мастер установит MemLess v1.0.0 на ваш компьютер.\r\n\r\nВыберите язык и папку установки, затем нажмите Установить.", L"Установка завершена", L"MemLess успешно установлен.",
+        L"Спасибо за скачивание и установку MemLess!\r\n\r\nПрограмма готова поддерживать вашу память быстрой и чистой.", L"Открыть MemLess", L"Автозапуск после загрузки Windows", L"Готово"
     },
     /* 23: Serbian (Cyrillic) */
     {
@@ -493,7 +539,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Инсталирај", L"Откажи", L"Прихватам услове лиценце", L"Одредишна фасцикла:", L"Претражи...", L"Изаберите опције:",
         L"Пречица на радној површини", L"Пречица у Старт менију", L"Покрени MemLess након инсталације", L"Потребан простор:\r\n~262 KB", L"MemLess је успешно инсталиран!", L"Добродошли у MemLess",
         L"Лагани оптимизатор и монитор меморије за Windows.", L"Уговор о лиценци", L"Прегледајте лиценцу пре инсталације.", L"Опције инсталације", L"Изаберите фасциклу и компоненте.", L"Аутоматски проверавај ажурирања",
-        L"Ажурирање MemLess-а", L"Нова верзија (%s) је доступна на GitHub-у!\n\nОтворити страницу за преузимање?"
+        L"Ажурирање MemLess-а", L"Нова верзија (%s) је доступна на GitHub-у!\n\nОтворити страницу за преузимање?", L"Ослобођено %s (%lu%% -> %lu%%)", L"Чишћење меморије завршено.", L"Ресетовати сва подешавања?", L"%d мин.",
+        L"Провери ажурирања", L"Користите најновију верзију.", L"Провера ажурирања није успела.", L"Овај чаробњак ће инсталирати MemLess v1.0.0.\r\n\r\nИзаберите језик и фасциклу, затим кликните Инсталирај.", L"Инсталација завршена", L"MemLess је успешно инсталиран.",
+        L"Хвала што сте преузели и инсталирали MemLess!\r\n\r\nMemLess је спреман да одржава вашу меморију брзом.", L"Отвори MemLess", L"Аутоматско покретање по укључивању", L"Заврши"
     },
     /* 24: Serbian (Latin) */
     {
@@ -512,7 +560,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Instaliraj", L"Otkaži", L"Prihvatam uslove licence", L"Odredišna fascikla:", L"Pretraži...", L"Izaberite opcije:",
         L"Prečica na radnoj površini", L"Prečica u Start meniju", L"Pokreni MemLess nakon instalacije", L"Potreban prostor:\r\n~262 KB", L"MemLess je uspešno instaliran!", L"Dobrodošli u MemLess",
         L"Lagani optimizator i monitor memorije za Windows.", L"Ugovor o licenci", L"Pregledajte licencu pre instalacije.", L"Opcije instalacije", L"Izaberite fasciklu i komponente.", L"Automatski proveravaj ažuriranja",
-        L"Ažuriranje MemLess-a", L"Nova verzija (%s) je dostupna na GitHub-u!\n\nOtvoriti stranicu za preuzimanje?"
+        L"Ažuriranje MemLess-a", L"Nova verzija (%s) je dostupna na GitHub-u!\n\nOtvoriti stranicu za preuzimanje?", L"Oslobođeno %s (%lu%% -> %lu%%)", L"Čišćenje memorije završeno.", L"Resetovati sva podešavanja?", L"%d min.",
+        L"Proveri ažuriranja", L"Koristite najnoviju verziju.", L"Provera ažuriranja nije uspela.", L"Ovaj čarobnjak će instalirati MemLess v1.0.0.\r\n\r\nIzaberite jezik i fasciklu, zatim kliknite Instaliraj.", L"Instalacija završena", L"MemLess je uspešno instaliran.",
+        L"Hvala što ste preuzeli i instalirali MemLess!\r\n\r\nMemLess je spreman da održava vašu memoriju brzom.", L"Otvori MemLess", L"Automatsko pokretanje po uključivanju", L"Završi"
     },
     /* 25: Slovak */
     {
@@ -531,7 +581,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Inštalovať", L"Zrušiť", L"Prijímam podmienky licenčnej zmluvy", L"Cieľový priečinok:", L"Prehľadávať...", L"Možnosti inštalácie:",
         L"Vytvoriť zástupcu na ploche", L"Vytvoriť zástupcu v ponuke Štart", L"Spustiť MemLess po inštalácii", L"Potrebné miesto:\r\n~262 KB", L"MemLess bol úspešne nainštalovaný!", L"Vitajte v inštalácii MemLess",
         L"Ľahký optimalizátor a monitor pamäte pre Windows.", L"Licenčná zmluva", L"Pred inštaláciou si prečítajte licenčné podmienky.", L"Možnosti inštalácie", L"Vyberte priečinok a súčasti na inštaláciu.", L"Automaticky kontrolovať aktualizácie",
-        L"Aktualizácia MemLess", L"Na GitHube je dostupná nová verzia (%s)!\n\nOtvoriť stránku na stiahnutie?"
+        L"Aktualizácia MemLess", L"Na GitHube je dostupná nová verzia (%s)!\n\nOtvoriť stránku na stiahnutie?", L"Uvoľnených %s (%lu%% -> %lu%%)", L"Čistenie pamäte dokončené.", L"Obnoviť všetky nastavenia?", L"%d min.",
+        L"Skontrolovať aktualizácie", L"Používate najnovšiu verziu.", L"Nepodarilo sa skontrolovať aktualizácie.", L"Tento sprievodca nainštaluje MemLess v1.0.0.\r\n\r\nVyberte jazyk a priečinok a kliknite na Inštalovať.", L"Inštalácia dokončená", L"MemLess bol úspešne nainštalovaný.",
+        L"Ďakujeme za stiahnutie a inštaláciu MemLess!\r\n\r\nMemLess je pripravený udržiavať vašu pamäť čistú.", L"Otvoriť MemLess", L"Automaticky spustiť po štarte", L"Dokončiť"
     },
     /* 26: Spanish */
     {
@@ -550,7 +602,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Instalar", L"Cancelar", L"Acepto los términos del Contrato de Licencia", L"Carpeta de destino:", L"Examinar...", L"Opciones de instalación:",
         L"Crear acceso directo en el Escritorio", L"Crear acceso directo en el Menú Inicio", L"Iniciar MemLess tras instalar", L"Espacio requerido:\r\n~262 KB", L"¡MemLess se ha instalado correctamente!", L"Bienvenido a MemLess Setup",
         L"Optimizador y monitor ligero de memoria para Windows.", L"Acuerdo de Licencia", L"Revise los términos de la licencia antes de instalar.", L"Opciones de Instalación", L"Elija la carpeta y funciones que desea instalar.", L"Buscar actualizaciones automáticamente",
-        L"Actualización de MemLess", L"¡Hay una nueva versión (%s) disponible en GitHub!\n\n¿Abrir la página de descarga?"
+        L"Actualización de MemLess", L"¡Hay una nueva versión (%s) disponible en GitHub!\n\n¿Abrir la página de descarga?", L"Liberados %s (%lu%% -> %lu%%)", L"Limpieza de memoria completada.", L"¿Restablecer todos los ajustes?", L"%d min.",
+        L"Buscar actualizaciones", L"Ya tienes la última versión.", L"No se pudieron buscar actualizaciones.", L"Este asistente instalará MemLess v1.0.0.\r\n\r\nElige idioma y carpeta de destino y pulsa Instalar.", L"Instalación completada", L"MemLess se ha instalado en tu equipo.",
+        L"¡Gracias por descargar e instalar MemLess!\r\n\r\nMemLess está listo para mantener tu memoria rápida y limpia.", L"Abrir MemLess", L"Iniciar automáticamente al arrancar", L"Finalizar"
     },
     /* 27: Swedish */
     {
@@ -569,7 +623,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Installera", L"Avbryt", L"Jag godkänner licensvillkoren", L"Målmapp:", L"Bläddra...", L"Välj installationsalternativ:",
         L"Skapa skrivbordsgenväg", L"Skapa Startmeny-genväg", L"Starta MemLess efter installation", L"Utrymme krävs:\r\n~262 KB", L"MemLess har installerats!", L"Välkommen till MemLess",
         L"Lätt Windows-minnesoptimerare och övervakare.", L"Licensavtal", L"Granska licensvillkoren före installation.", L"Installationsalternativ", L"Välj mapp och komponenter att installera.", L"Sök efter uppdateringar automatiskt",
-        L"MemLess-uppdatering", L"En ny version (%s) finns på GitHub!\n\nÖppna nedladdningssidan nu?"
+        L"MemLess-uppdatering", L"En ny version (%s) finns på GitHub!\n\nÖppna nedladdningssidan nu?", L"Frigjorde %s (%lu%% -> %lu%%)", L"Minnesrensning slutförd.", L"Återställ alla inställningar?", L"%d min.",
+        L"Sök efter uppdateringar", L"Du använder den senaste versionen.", L"Kunde inte söka efter uppdateringar.", L"Guiden installerar MemLess v1.0.0.\r\n\r\nVälj språk och målmapp nedan och klicka på Installera.", L"Installationen slutförd", L"MemLess har installerats på din dator.",
+        L"Tack för att du laddade ner och installerade MemLess!\r\n\r\nMemLess är redo att hålla ditt minne snabbt och rent.", L"Öppna MemLess", L"Starta automatiskt efter omstart", L"Slutför"
     },
     /* 28: Turkish */
     {
@@ -588,7 +644,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Kur", L"İptal", L"Lisans Sözleşmesi şartlarını kabul ediyorum", L"Hedef Klasör:", L"Gözat...", L"Kurulum seçeneklerini seçin:",
         L"Masaüstü kısayolu oluştur", L"Başlat Menüsü kısayolu oluştur", L"Kurulumdan sonra MemLess'i başlat", L"Gerekli alan:\r\n~262 KB", L"MemLess başarıyla kuruldu!", L"MemLess Kurulumuna Hoş Geldiniz",
         L"Hafif Windows bellek iyileştirici ve izleyici.", L"Lisans Sözleşmesi", L"Kurulumdan önce lisans şartlarını inceleyin.", L"Kurulum Seçenekleri", L"Kurulacak klasörü ve özellikleri seçin.", L"Güncellemeleri otomatik denetle",
-        L"MemLess Güncellemesi", L"GitHub'da yeni bir sürüm (%s) mevcut!\n\nİndirme sayfası açılsın mı?"
+        L"MemLess Güncellemesi", L"GitHub'da yeni bir sürüm (%s) mevcut!\n\nİndirme sayfası açılsın mı?", L"%s temizlendi (%lu%% -> %lu%%)", L"Bellek temizliği tamamlandı.", L"Tüm ayarlar sıfırlansın mı?", L"%d dk.",
+        L"Güncellemeleri denetle", L"En güncel sürümü kullanıyorsunuz.", L"Güncellemeler denetlenemedi.", L"Bu sihirbaz MemLess v1.0.0'ı yükleyecektir.\r\n\r\nDil ve hedef klasörü seçip Kur'a tıklayın.", L"Kurulum Tamamlandı", L"MemLess bilgisayarınıza kuruldu.",
+        L"MemLess'i indirip kurduğunuz için teşekkür ederiz!\r\n\r\nMemLess belleğinizi hızlı ve temiz tutmaya hazır.", L"MemLess'i Aç", L"Açılıştan sonra otomatik başlat", L"Bitir"
     },
     /* 29: Ukrainian */
     {
@@ -607,7 +665,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Встановити", L"Скасувати", L"Я приймаю умови ліцензійної угоди", L"Папка встановлення:", L"Огляд...", L"Параметри встановлення:",
         L"Ярлик на робочому столі", L"Ярлик у меню Пуск", L"Запустити MemLess після встановлення", L"Потрібно місця:\r\n~262 KB", L"MemLess успішно встановлено!", L"Ласкаво просимо до MemLess",
         L"Легкий оптимізатор та монітор пам'яті для Windows.", L"Ліцензійна угода", L"Ознайомтеся з ліцензією перед встановленням.", L"Параметри встановлення", L"Виберіть папку та компоненти.", L"Автоматично перевіряти оновлення",
-        L"Оновлення MemLess", L"Доступна нова версія (%s) на GitHub!\n\nВідкрити сторінку завантаження?"
+        L"Оновлення MemLess", L"Доступна нова версія (%s) на GitHub!\n\nВідкрити сторінку завантаження?", L"Звільнено %s (%lu%% -> %lu%%)", L"Очищення пам'яті завершено.", L"Скинути всі налаштування?", L"%d хв.",
+        L"Перевірити оновлення", L"Ви використовуєте останню версію.", L"Не вдалося перевірити оновлення.", L"Цей майстер встановить MemLess v1.0.0.\r\n\r\nВиберіть мову та папку, потім натисніть Встановити.", L"Встановлення завершено", L"MemLess успішно встановлено.",
+        L"Дякуємо за завантаження та встановлення MemLess!\r\n\r\nПрограма готова підтримувати вашу пам'ять швидкою.", L"Відкрити MemLess", L"Автозапуск після завантаження", L"Готово"
     },
     /* 30: Vietnamese */
     {
@@ -626,7 +686,9 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Cài đặt", L"Hủy", L"Tôi đồng ý với các điều khoản của Giấy phép", L"Thư mục đích:", L"Duyệt...", L"Chọn tùy chọn cài đặt:",
         L"Tạo lối tắt trên Desktop", L"Tạo lối tắt trong Start Menu", L"Mở MemLess sau khi cài xong", L"Dung lượng cần:\r\n~262 KB", L"Đã cài đặt MemLess thành công!", L"Chào mừng đến với MemLess",
         L"Công cụ tối ưu & giám sát bộ nhớ gọn nhẹ cho Windows.", L"Thỏa thuận giấy phép", L"Vui lòng xem điều khoản trước khi cài đặt MemLess.", L"Tùy chọn cài đặt", L"Chọn thư mục và tính năng bạn muốn cài đặt.", L"Tự động kiểm tra cập nhật",
-        L"Cập nhật MemLess", L"Đã có phiên bản mới (%s) trên GitHub!\n\nMở trang tải xuống ngay?"
+        L"Cập nhật MemLess", L"Đã có phiên bản mới (%s) trên GitHub!\n\nMở trang tải xuống ngay?", L"Đã giải phóng %s (%lu%% -> %lu%%)", L"Đã dọn dẹp bộ nhớ xong.", L"Khôi phục toàn bộ cài đặt mặc định?", L"%d phút",
+        L"Kiểm tra cập nhật", L"Bạn đang dùng phiên bản mới nhất.", L"Không thể kiểm tra cập nhật.", L"Trình hướng dẫn này sẽ cài đặt MemLess v1.0.0.\r\n\r\nChọn ngôn ngữ và thư mục đích bên dưới rồi nhấn Cài đặt.", L"Cài đặt hoàn tất", L"MemLess đã được cài đặt trên máy tính của bạn.",
+        L"Cảm ơn bạn đã tải và cài đặt MemLess!\r\n\r\nMemLess đã sẵn sàng giữ cho bộ nhớ Windows luôn nhanh và sạch.", L"Mở MemLess", L"Tự động khởi chạy sau khi bật máy", L"Hoàn tất"
     }
 };
 

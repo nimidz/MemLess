@@ -28,17 +28,16 @@ jobs:
           $tag = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME } else { 'v1.0.0' }
           $title = "MemLess.$tag"
           $notes = @"
-          MemLess $tag release for Windows 7 SP1 - Windows 11 (x86 32-bit, x64 64-bit, and ARM64).
+          MemLess $tag universal installer for Windows 7 SP1 - Windows 11 (x86 32-bit, x64 64-bit, and ARM64).
 
           Highlights:
-          - Starts in system tray by default (toggleable in Settings -> General)
-          - Lightweight native Win32 memory monitor and cleaner
-          - 8 memory cleaning regions with fullscreen auto-pause and process whitelist
-          - Customizable live system tray icon, colors, font, and click actions
-          - 31 built-in languages (i18n) and automatic GitHub update check
-          - Universal Setup installer (x86 + x64 + ARM64) and standalone Portable executables
+          - Starts in system tray by default with zero window flash
+          - Built-in Administrator elevation (UAC) and Task Scheduler startup support
+          - Lightweight native Win32 memory monitor and cleaner (8 regions)
+          - Full 31-language localization (i18n) across app, settings, and installer
+          - Automatic and manual GitHub update check + clean Uninstaller support
           "@
-          $files = Get-ChildItem "build\MemLess.*.exe" | ForEach-Object { $_.FullName }
+          $files = @("build\MemLess.$tag-Setup.exe")
           gh release delete $tag --yes 2>$null
           gh release create $tag @files --title $title --notes $notes --target $env:GITHUB_SHA
 

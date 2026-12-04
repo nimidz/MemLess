@@ -81,18 +81,10 @@ link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-Setup.exe ^
     user32.lib gdi32.lib comctl32.lib shell32.lib advapi32.lib ole32.lib uuid.lib
 if errorlevel 1 exit /b 1
 
-echo [5/6] Preparing GitHub Release binaries...
-copy /y build\MemLess-x86.exe build\MemLess.v1.0.0-x86-Portable.exe >nul
-if errorlevel 1 exit /b 1
-copy /y build\MemLess-x64.exe build\MemLess.v1.0.0-x64-Portable.exe >nul
-if errorlevel 1 exit /b 1
-if exist build\MemLess-arm64.exe (
-    copy /y build\MemLess-arm64.exe build\MemLess.v1.0.0-arm64-Portable.exe >nul
-    if errorlevel 1 exit /b 1
-)
+echo [5/6] Preparing GitHub Release installer...
 copy /y build\MemLess-Setup.exe build\MemLess.v1.0.0-Setup.exe >nul
 if errorlevel 1 exit /b 1
 
 echo [6/6] Done!
-for %%A in (build\MemLess.v1.0.0-*-Portable.exe build\MemLess.v1.0.0-Setup.exe) do echo   %%A (%%~zA bytes)
+for %%A in (build\MemLess.v1.0.0-Setup.exe) do echo   %%A (%%~zA bytes)
 endlocal

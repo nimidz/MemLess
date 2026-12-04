@@ -80,11 +80,12 @@ static void PerformFlushFlags(HWND hwnd, DWORD flags, BOOL interactive, BOOL fro
         if (res.freedBytes > 0)
         {
             FormatBytesW((ULONGLONG)res.freedBytes, freedStr, 32);
-            _snwprintf(msg, 256, L"Freed %s (%lu%% -> %lu%%)", freedStr, res.beforePercent, res.afterPercent);
+            _snwprintf(msg, 256, I18N_Get(STR_BALLOON_FREED), freedStr, res.beforePercent, res.afterPercent);
+            msg[255] = L'\0';
         }
         else
         {
-            wcsncpy(msg, L"Memory flush completed.", 255);
+            wcsncpy(msg, I18N_Get(STR_BALLOON_DONE), 255);
             msg[255] = L'\0';
         }
         ShowTrayBalloon(hwnd, L"MemLess", msg);
@@ -262,6 +263,14 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         }
         return 0;
     }
+
+    case WM_APP_UPDATE_NONE:
+        MessageBoxW(hwnd, I18N_Get(STR_UPDATE_LATEST), I18N_Get(STR_UPDATE_TITLE), MB_OK | MB_ICONINFORMATION);
+        return 0;
+
+    case WM_APP_UPDATE_ERR:
+        MessageBoxW(hwnd, I18N_Get(STR_UPDATE_ERROR), I18N_Get(STR_UPDATE_TITLE), MB_OK | MB_ICONWARNING);
+        return 0;
 
     case WM_SIZE:
         if (wParam == SIZE_MINIMIZED)
