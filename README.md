@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="assets/banner.svg" width="100%" alt="MemLess Banner" />
+  <img src="res/memless_github.png" width="220" alt="MemLess" />
 
   <p align="center">
     <strong>Less Memory Usage, More Performance.</strong>
