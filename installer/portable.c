@@ -10,9 +10,9 @@
 
 static LPCWSTR SelectPortableExeName(void)
 {
-    typedef BOOL (WINAPI *PFN_IsWow64Process2)(HANDLE, USHORT *, USHORT *);
-    PFN_IsWow64Process2 pfnWow2 = (PFN_IsWow64Process2)GetProcAddress(
-        GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2");
+    typedef BOOL(WINAPI * PFN_IsWow64Process2)(HANDLE, USHORT *, USHORT *);
+    PFN_IsWow64Process2 pfnWow2 =
+        (PFN_IsWow64Process2)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2");
     SYSTEM_INFO si;
 
     if (pfnWow2)
@@ -66,7 +66,8 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, LPWSTR lpCmd, int nShow)
 
     GetModuleFileNameW(NULL, selfDir, MAX_PATH);
     slash = wcsrchr(selfDir, L'\\');
-    if (slash) *slash = L'\0';
+    if (slash)
+        *slash = L'\0';
 
     _snwprintf_s(params, MAX_PATH + 32, _TRUNCATE, L"--portable \"%s\"", selfDir);
     ShellExecuteW(NULL, L"open", targetExe, params, selfDir, SW_SHOWNORMAL);

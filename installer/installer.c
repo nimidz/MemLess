@@ -419,36 +419,27 @@ static void PerformFinishActions(HWND hwnd)
     WritePrivateProfileStringW(NULL, NULL, NULL, iniPath);
 
     RunHiddenCmdW(L"schtasks.exe /Delete /TN \"MemLessAdmin\" /F");
-    if (bAutoStart)
-    {
-        WCHAR cmd[MAX_PATH + 160];
-        HKEY hRun;
-        _snwprintf_s(
-            cmd, MAX_PATH + 160, _TRUNCATE,
-            L"schtasks.exe /Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONCE /SD 01/01/2000 /ST 00:00 /RL HIGHEST /F",
-            g_installedExe);
-        RunHiddenCmdW(cmd);
-
-        if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_WRITE,
-                          &hRun) == ERROR_SUCCESS)
-        {
-            WCHAR runVal[MAX_PATH + 32];
-            _snwprintf_s(runVal, MAX_PATH + 32, _TRUNCATE, L"\"%s\" --run-task", g_installedExe);
-            RegSetValueExW(hRun, L"MemLess", 0, REG_SZ, (const BYTE *)runVal,
-                           (DWORD)((lstrlenW(runVal) + 1) * sizeof(WCHAR)));
-            RegCloseKey(hRun);
-        }
-    }
-    else
     {
         HKEY hRun;
-        RunHiddenCmdW(L"schtasks.exe /Delete /TN \"MemLess\" /F");
         if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_WRITE,
                           &hRun) == ERROR_SUCCESS)
         {
             RegDeleteValueW(hRun, L"MemLess");
             RegCloseKey(hRun);
         }
+    }
+    if (bAutoStart)
+    {
+        WCHAR cmd[MAX_PATH + 160];
+        _snwprintf_s(
+            cmd, MAX_PATH + 160, _TRUNCATE,
+            L"schtasks.exe /Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONLOGON /RL HIGHEST /F",
+            g_installedExe);
+        RunHiddenCmdW(cmd);
+    }
+    else
+    {
+        RunHiddenCmdW(L"schtasks.exe /Delete /TN \"MemLess\" /F");
     }
 
     if (bDesktop)
@@ -482,12 +473,22 @@ static void PerformFinishActions(HWND hwnd)
 static void PerformUninstall(void)
 {
     WCHAR selfExe[MAX_PATH] = {0}, dir[MAX_PATH] = {0}, *slash;
-    WCHAR path[MAX_PATH] = {0};
+    WCHAR path[MAX_PATH] = {0}, iniPath[MAX_PATH] = {0}, langName[48] = {0};
     WCHAR desk[MAX_PATH] = {0}, sm[MAX_PATH] = {0}, appData[MAX_PATH] = {0};
     HKEY hRun;
 
-    if (MessageBoxW(NULL, L"Uninstall MemLess from your computer?", L"MemLess Uninstall", MB_YESNO | MB_ICONQUESTION) !=
-        IDYES)
+    if (GetModuleFileNameW(NULL, selfExe, MAX_PATH))
+    {
+        lstrcpynW(dir, selfExe, MAX_PATH);
+        slash = wcsrchr(dir, L'\\');
+        if (slash) *slash = L'\0';
+        GetTargetIniPath(dir, iniPath, MAX_PATH);
+        GetPrivateProfileStringW(L"General", L"Language", L"English", langName, 48, iniPath);
+        I18N_SetLanguage(I18N_FindLanguage(langName));
+    }
+
+    if (MessageBoxW(NULL, I18N_Get(STR_UNINST_CONFIRM), I18N_Get(STR_UNINST_TITLE),
+                    MB_OKCANCEL | MB_ICONQUESTION) != IDOK)
         return;
 
     StopRunningInstances();
@@ -559,7 +560,7 @@ static void PerformUninstall(void)
         }
     }
 
-    MessageBoxW(NULL, L"MemLess has been uninstalled.", L"MemLess Uninstall", MB_OK | MB_ICONINFORMATION);
+    MessageBoxW(NULL, I18N_Get(STR_UNINST_DONE), I18N_Get(STR_UNINST_TITLE), MB_OK | MB_ICONINFORMATION);
 }
 
 static LRESULT CALLBACK SetupWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -782,6 +783,21 @@ static LRESULT CALLBACK SetupWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM 
     return DefWindowProcW(hwnd, msg, wParam, lParam);
 }
 
+static BOOL IsUninstallInvocation(LPCWSTR lpCmd)
+{
+    WCHAR selfPath[MAX_PATH] = {0}, *slash, *fname;
+    if (lpCmd && wcsstr(lpCmd, L"--uninstall"))
+        return TRUE;
+    if (GetModuleFileNameW(NULL, selfPath, MAX_PATH))
+    {
+        slash = wcsrchr(selfPath, L'\\');
+        fname = slash ? (slash + 1) : selfPath;
+        if (_wcsicmp(fname, L"Uninstall.exe") == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, LPWSTR lpCmd, int nShow)
 {
     WNDCLASSEXW wc;
@@ -794,7 +810,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, LPWSTR lpCmd, int nShow)
     UNREFERENCED_PARAMETER(hPrev);
 
     g_hInst = hInst;
-    if (lpCmd && wcsstr(lpCmd, L"--uninstall"))
+    if (IsUninstallInvocation(lpCmd))
     {
         PerformUninstall();
         return 0;

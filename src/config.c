@@ -244,7 +244,6 @@ static BOOL RunHiddenCmd(LPWSTR cmdLine)
 BOOL SetStartWithWindows(BOOL enable)
 {
     HKEY hKey = NULL;
-    LONG rc;
     WCHAR rawPath[MAX_PATH];
     WCHAR cmd[MAX_PATH + 160];
 
@@ -266,28 +265,19 @@ BOOL SetStartWithWindows(BOOL enable)
         return TRUE;
     }
 
+    /* Remove any HKCU Run entry because Windows blocks requireAdministrator apps in Run on boot */
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_SET_VALUE,
+                      &hKey) == ERROR_SUCCESS)
+    {
+        RegDeleteValueW(hKey, L"MemLess");
+        RegCloseKey(hKey);
+    }
+
     _snwprintf(cmd, MAX_PATH + 160,
-               L"schtasks.exe /Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONCE /SD 01/01/2000 /ST 00:00 /RL HIGHEST /F",
+               L"schtasks.exe /Create /TN \"MemLess\" /TR \"\\\"%s\\\"\" /SC ONLOGON /RL HIGHEST /F",
                rawPath);
     cmd[MAX_PATH + 159] = L'\0';
-    if (!RunHiddenCmd(cmd))
-        return FALSE;
-
-    {
-        WCHAR exeVal[MAX_PATH + 32];
-        rc = RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_SET_VALUE,
-                           &hKey);
-        if (rc != ERROR_SUCCESS)
-            return FALSE;
-
-        _snwprintf(exeVal, MAX_PATH + 32, L"\"%s\" --run-task", rawPath);
-        exeVal[MAX_PATH + 31] = L'\0';
-
-        rc = RegSetValueExW(hKey, L"MemLess", 0, REG_SZ, (const BYTE *)exeVal,
-                            (DWORD)((wcslen(exeVal) + 1) * sizeof(WCHAR)));
-        RegCloseKey(hKey);
-        return (rc == ERROR_SUCCESS);
-    }
+    return RunHiddenCmd(cmd);
 }
 
 void ApplyGlobalHotkey(HWND hwnd, BOOL enable, DWORD hotkeyCode)

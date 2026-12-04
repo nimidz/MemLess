@@ -134,6 +134,10 @@ typedef enum _I18nKey {
     STR_INST_STAT_REG,
     STR_INST_STAT_DONE,
 
+    STR_UNINST_TITLE,
+    STR_UNINST_CONFIRM,
+    STR_UNINST_DONE,
+
     STR_KEY_COUNT
 } I18nKey;
 
