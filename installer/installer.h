@@ -2,10 +2,7 @@
 #define INSTALLER_H
 
 #define IDI_SETUP_ICON          101
-#define IDR_PAYLOAD_X86         301
-#define IDR_PAYLOAD_LIC         302
-#define IDR_PAYLOAD_X64         303
-#define IDR_PAYLOAD_ARM64       304
+#define IDR_PAYLOAD_CAB         301
 
 #define IDC_WIZ_TITLE           4002
 #define IDC_WIZ_SUBTITLE        4003

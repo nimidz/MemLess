@@ -4,6 +4,7 @@
 #include <shlobj.h>
 #include <stdio.h>
 #include "installer.h"
+#include "cab_extract.h"
 #include "../src/i18n.h"
 
 #define MEMLESS_VERSION_STRW L"1.0.0"
@@ -40,7 +41,7 @@ static HWND g_hP1LblDir = NULL, g_hP1EditDir = NULL, g_hP1BtnBrowse = NULL, g_hP
 static HWND g_hP2Thank = NULL, g_hP2ChkOpen = NULL, g_hP2ChkAutoStart = NULL;
 static HWND g_hP2ChkDesktop = NULL, g_hP2ChkStartMenu = NULL;
 
-static UINT SelectPayloadResourceId(BOOL *is64Bit)
+static LPCWSTR SelectPayloadExeName(BOOL *is64Bit)
 {
     typedef BOOL (WINAPI *PFN_IsWow64Process2)(HANDLE, USHORT *, USHORT *);
     PFN_IsWow64Process2 pfnWow2 = (PFN_IsWow64Process2)GetProcAddress(
@@ -56,18 +57,18 @@ static UINT SelectPayloadResourceId(BOOL *is64Bit)
             {
                 if (is64Bit) *is64Bit = TRUE;
 #ifdef HAS_ARM64
-                return IDR_PAYLOAD_ARM64;
+                return L"MemLess-arm64.exe";
 #else
-                return IDR_PAYLOAD_X64;
+                return L"MemLess-x64.exe";
 #endif
             }
             if (natMach == 0x8664)
             {
                 if (is64Bit) *is64Bit = TRUE;
-                return IDR_PAYLOAD_X64;
+                return L"MemLess-x64.exe";
             }
             if (is64Bit) *is64Bit = FALSE;
-            return IDR_PAYLOAD_X86;
+            return L"MemLess-x86.exe";
         }
     }
 
@@ -77,17 +78,17 @@ static UINT SelectPayloadResourceId(BOOL *is64Bit)
         si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM64)
     {
         if (is64Bit) *is64Bit = TRUE;
-        return IDR_PAYLOAD_X64;
+        return L"MemLess-x64.exe";
     }
     if (is64Bit) *is64Bit = FALSE;
-    return IDR_PAYLOAD_X86;
+    return L"MemLess-x86.exe";
 }
 
 static void GetDefaultInstallDir(WCHAR *buf, DWORD cch)
 {
     WCHAR progFiles[MAX_PATH] = {0};
     BOOL is64 = FALSE;
-    SelectPayloadResourceId(&is64);
+    SelectPayloadExeName(&is64);
     if (is64 && GetEnvironmentVariableW(L"ProgramW6432", progFiles, MAX_PATH) > 0)
         _snwprintf_s(buf, cch, _TRUNCATE, L"%s\\MemLess", progFiles);
     else if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_PROGRAM_FILES, NULL, 0, progFiles)))
@@ -328,13 +329,13 @@ static BOOL PerformInstallFiles(HWND hwnd)
     _snwprintf_s(licPath, MAX_PATH, _TRUNCATE, L"%s\\LICENSE.txt", g_installedDir);
     _snwprintf_s(g_installedUninst, MAX_PATH, _TRUNCATE, L"%s\\Uninstall.exe", g_installedDir);
 
-    if (!ExtractResourceToFile(SelectPayloadResourceId(NULL), g_installedExe))
+    if (!ExtractFromCabResource(g_hInst, IDR_PAYLOAD_CAB, SelectPayloadExeName(NULL),
+                                g_installedExe, licPath))
     {
         MessageBoxW(hwnd, L"Failed to extract MemLess.exe. Please run Setup as Administrator.",
                     L"MemLess Setup", MB_OK | MB_ICONERROR);
         return FALSE;
     }
-    ExtractResourceToFile(IDR_PAYLOAD_LIC, licPath);
 
     if (GetModuleFileNameW(NULL, selfExe, MAX_PATH))
         CopyFileW(selfExe, g_installedUninst, FALSE);

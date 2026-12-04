@@ -71,14 +71,33 @@ link.exe /nologo /SUBSYSTEM:WINDOWS /LARGEADDRESSAWARE /OUT:build\MemLess-x86.ex
     %LIBS%
 if errorlevel 1 exit /b 1
 
-echo [4/6] Building Universal Setup and Portable Launchers...
+echo [4/6] Compressing payloads with LZX Cabinet...
+(
+echo .OPTION EXPLICIT
+echo .Set CabinetNameTemplate=payloads.cab
+echo .Set DiskDirectoryTemplate=build
+echo .Set CompressionType=LZX
+echo .Set CompressionMemory=21
+echo .Set Cabinet=on
+echo .Set Compress=on
+echo .Set FolderSizeThreshold=5000000
+echo "build\MemLess-x86.exe" "MemLess-x86.exe"
+echo "build\MemLess-x64.exe" "MemLess-x64.exe"
+if exist build\MemLess-arm64.exe echo "build\MemLess-arm64.exe" "MemLess-arm64.exe"
+echo "LICENSE" "LICENSE.txt"
+) > build\payloads.ddf
+makecab.exe /F build\payloads.ddf >nul
+if errorlevel 1 exit /b 1
+del /f /q setup.inf setup.rpt >nul 2>&1
+
+echo [5/6] Building Universal Setup and Portable Launchers...
 rc.exe /nologo %ARM64_FLAG% /fo build\x86\installer.res installer\installer.rc
 if errorlevel 1 exit /b 1
 cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS %ARM64_FLAG% /I"installer" /I"src" /Fobuild\x86\ /c installer\installer.c
 if errorlevel 1 exit /b 1
 link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-Setup.exe ^
     build\x86\installer.obj build\x86\i18n.obj build\x86\installer.res ^
-    user32.lib gdi32.lib comctl32.lib shell32.lib advapi32.lib ole32.lib uuid.lib
+    user32.lib gdi32.lib comctl32.lib shell32.lib advapi32.lib ole32.lib uuid.lib cabinet.lib
 if errorlevel 1 exit /b 1
 
 rc.exe /nologo %ARM64_FLAG% /fo build\x86\portable.res installer\portable.rc
@@ -87,15 +106,14 @@ cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DW
 if errorlevel 1 exit /b 1
 link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-Portable.exe ^
     build\x86\portable.obj build\x86\portable.res ^
-    user32.lib shell32.lib
+    user32.lib shell32.lib cabinet.lib
 if errorlevel 1 exit /b 1
 
-echo [5/6] Preparing GitHub Release binaries...
+echo [6/6] Preparing GitHub Release binaries...
 copy /y build\MemLess-Setup.exe build\MemLess.v1.0.0-Setup.exe >nul
 if errorlevel 1 exit /b 1
 copy /y build\MemLess-Portable.exe build\MemLess.v1.0.0-Portable.exe >nul
 if errorlevel 1 exit /b 1
 
-echo [6/6] Done!
-for %%A in (build\MemLess.v1.0.0-Setup.exe build\MemLess.v1.0.0-Portable.exe) do echo   %%A (%%~zA bytes)
+for %%A in (build\payloads.cab build\MemLess.v1.0.0-Setup.exe build\MemLess.v1.0.0-Portable.exe) do echo   %%A (%%~zA bytes)
 endlocal
