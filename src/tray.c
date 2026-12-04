@@ -7,6 +7,23 @@
 
 static HICON g_currentTrayIcon = NULL;
 static BOOL g_trayAdded = FALSE;
+static BOOL g_useTrayGuid = TRUE;
+
+/* Fixed GUID so Windows remembers taskbar pin state across updates */
+static const GUID kMemLessTrayGuid = {
+    0x4d656d4c, 0x6573, 0x7354, { 0x72, 0x61, 0x79, 0x49, 0x63, 0x6f, 0x6e, 0x31 }
+};
+
+static void InitTrayNid(NOTIFYICONDATAW *nid, HWND hwnd, UINT flags)
+{
+    ZeroMemory(nid, sizeof(*nid));
+    nid->cbSize = sizeof(*nid);
+    nid->hWnd = hwnd;
+    nid->uID = IDI_APP_ICON;
+    nid->uFlags = flags | (g_useTrayGuid ? NIF_GUID : 0);
+    if (g_useTrayGuid)
+        nid->guidItem = kMemLessTrayGuid;
+}
 
 static HICON CreatePercentTrayIcon(DWORD percent, const AppConfig *cfg)
 {
@@ -177,27 +194,33 @@ BOOL InitTrayIcon(HWND hwnd, DWORD initialPercent, const AppConfig *cfg)
     NOTIFYICONDATAW nid;
     HICON hIcon = CreatePercentTrayIcon(initialPercent, cfg);
 
-    ZeroMemory(&nid, sizeof(nid));
-    nid.cbSize = sizeof(nid);
-    nid.hWnd = hwnd;
-    nid.uID = IDI_APP_ICON;
-    nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+    g_useTrayGuid = TRUE;
+    InitTrayNid(&nid, hwnd, NIF_MESSAGE | NIF_ICON | NIF_TIP);
     nid.uCallbackMessage = WM_TRAYICON;
     nid.hIcon = hIcon;
     _snwprintf(nid.szTip, 128, L"MemLess - RAM: %lu%%", initialPercent);
 
-    if (Shell_NotifyIconW(NIM_ADD, &nid))
+    Shell_NotifyIconW(NIM_DELETE, &nid);
+    if (!Shell_NotifyIconW(NIM_ADD, &nid))
     {
-        g_trayAdded = TRUE;
-        if (g_currentTrayIcon)
-            DestroyIcon(g_currentTrayIcon);
-        g_currentTrayIcon = hIcon;
-        return TRUE;
+        g_useTrayGuid = FALSE;
+        InitTrayNid(&nid, hwnd, NIF_MESSAGE | NIF_ICON | NIF_TIP);
+        nid.uCallbackMessage = WM_TRAYICON;
+        nid.hIcon = hIcon;
+        _snwprintf(nid.szTip, 128, L"MemLess - RAM: %lu%%", initialPercent);
+        if (!Shell_NotifyIconW(NIM_ADD, &nid))
+        {
+            if (hIcon)
+                DestroyIcon(hIcon);
+            return FALSE;
+        }
     }
 
-    if (hIcon)
-        DestroyIcon(hIcon);
-    return FALSE;
+    g_trayAdded = TRUE;
+    if (g_currentTrayIcon)
+        DestroyIcon(g_currentTrayIcon);
+    g_currentTrayIcon = hIcon;
+    return TRUE;
 }
 
 void UpdateTrayIcon(HWND hwnd, DWORD percent, ULONGLONG usedBytes, ULONGLONG totalBytes, const AppConfig *cfg)
@@ -214,11 +237,7 @@ void UpdateTrayIcon(HWND hwnd, DWORD percent, ULONGLONG usedBytes, ULONGLONG tot
 
     hNewIcon = CreatePercentTrayIcon(percent, cfg);
 
-    ZeroMemory(&nid, sizeof(nid));
-    nid.cbSize = sizeof(nid);
-    nid.hWnd = hwnd;
-    nid.uID = IDI_APP_ICON;
-    nid.uFlags = NIF_ICON | NIF_TIP;
+    InitTrayNid(&nid, hwnd, NIF_ICON | NIF_TIP);
     nid.hIcon = hNewIcon;
     _snwprintf(nid.szTip, 128, L"MemLess - RAM: %lu%% (%s / %s)", percent, usedStr, totalStr);
     nid.szTip[127] = L'\0';
@@ -238,11 +257,7 @@ void ShowTrayBalloon(HWND hwnd, LPCWSTR title, LPCWSTR message)
     if (!g_trayAdded)
         return;
 
-    ZeroMemory(&nid, sizeof(nid));
-    nid.cbSize = sizeof(nid);
-    nid.hWnd = hwnd;
-    nid.uID = IDI_APP_ICON;
-    nid.uFlags = NIF_INFO;
+    InitTrayNid(&nid, hwnd, NIF_INFO);
     nid.dwInfoFlags = NIIF_INFO;
     wcsncpy(nid.szInfoTitle, title ? title : L"MemLess", 63);
     nid.szInfoTitle[63] = L'\0';
@@ -342,10 +357,7 @@ void DestroyTrayIcon(HWND hwnd)
     if (g_trayAdded)
     {
         NOTIFYICONDATAW nid;
-        ZeroMemory(&nid, sizeof(nid));
-        nid.cbSize = sizeof(nid);
-        nid.hWnd = hwnd;
-        nid.uID = IDI_APP_ICON;
+        InitTrayNid(&nid, hwnd, 0);
         Shell_NotifyIconW(NIM_DELETE, &nid);
         g_trayAdded = FALSE;
     }
