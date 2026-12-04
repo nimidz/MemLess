@@ -1,0 +1,44 @@
+#ifndef UI_H
+#define UI_H
+
+#include <windows.h>
+#include <commctrl.h>
+#include "config.h"
+#include "memory.h"
+
+/**
+ * Creates all controls for the compact 340x380 fixed window.
+ */
+void UI_CreateControls(HWND hwnd, HINSTANCE hInst, const AppConfig *cfg, BOOL isElevated);
+
+/**
+ * Switches between Overview (0) and Settings (1) inside the same window.
+ */
+void UI_SetView(int viewIndex);
+
+/**
+ * Expands or collapses the Overview details table and resizes the window accordingly.
+ */
+void UI_SetOverviewExpanded(BOOL expanded);
+
+/**
+ * Updates the compact RAM graph and grouped Overview ListView.
+ */
+void UI_UpdateMemoryStats(const MemSnapshot *snap, const AppConfig *cfg);
+
+/**
+ * Handles NM_CUSTOMDRAW for the grouped Overview ListView (high-usage color highlighting).
+ */
+LRESULT UI_HandleOverviewCustomDraw(LPNMLVCUSTOMDRAW cd);
+
+/**
+ * Shows the dropdown menu for the Flush Memory split button.
+ */
+void UI_ShowFlushSplitMenu(HWND hwnd);
+
+/**
+ * Releases UI GDI font.
+ */
+void UI_Cleanup(void);
+
+#endif /* UI_H */
