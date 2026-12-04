@@ -20,7 +20,7 @@
     <img src="https://img.shields.io/badge/Language-Native%20Win32%20C-00C48C?style=for-the-badge&logo=c&logoColor=white&labelColor=1e1e2e" alt="Native Win32 C" />
     <img src="https://img.shields.io/badge/i18n-31%20Languages-06b6d4?style=for-the-badge&labelColor=1e1e2e" alt="31 Languages" />
     <img src="https://img.shields.io/badge/Arch-x86%20%7C%20x64%20%7C%20ARM64*-f59e0b?style=for-the-badge&labelColor=1e1e2e" alt="x86 | x64 | ARM64*" />
-    <img src="https://img.shields.io/badge/Setup-Universal%20x86%20%7C%20x64%20%7C%20ARM64-ec4899?style=for-the-badge&labelColor=1e1e2e" alt="Universal Setup" />
+    <img src="https://img.shields.io/badge/Setup%20%26%20Portable-Universal%20x86%20%7C%20x64%20%7C%20ARM64-ec4899?style=for-the-badge&labelColor=1e1e2e" alt="Universal Setup & Portable" />
   </div>
 
 </div>
@@ -35,7 +35,7 @@
 * **Smart Auto-Clean & Game Mode** — Clean automatically by RAM `%` threshold or minute interval, with **Fullscreen Auto-Pause** and **Process Exclusion / Whitelist**.
 * **Customizable System Tray** — Live `%` icon (*Solid box* or *Transparent text*), custom font (`ChooseFont`), custom *Normal / Warning / Critical* colors, custom *Left & Middle* click actions, and quick submenus.
 * **31 Languages (i18n)** — Full built-in localization across the app, Settings, About dialog, and 3-slide Installer, with external `i18n\<Language>.ini` override support.
-* **Universal Setup & Uninstaller** — Single `MemLess.v1.0.0-Setup.exe` that automatically installs the matching `x86`, `x64`, or `ARM64` binary, with clean *Apps & Features* uninstaller support.
+* **Universal Setup & Portable** — Choose `MemLess.v1.0.0-Setup.exe` (with *Apps & Features* uninstaller) or `MemLess.v1.0.0-Portable.exe` (local `MemLess.ini`, boot startup disabled) — both auto-select `x86`, `x64`, or `ARM64`.
 * **Auto-Start & Auto-Update** — Built-in Administrator elevation, UAC-free *Task Scheduler* boot startup, and automatic + manual GitHub Releases update check.
 
 ---
@@ -76,4 +76,4 @@ Requires **Visual Studio 2022 Build Tools** (MSVC + Windows SDK):
 build.bat
 ```
 
-Outputs `build\MemLess.v1.0.0-Setup.exe`.
+Outputs `build\MemLess.v1.0.0-Setup.exe` and `build\MemLess.v1.0.0-Portable.exe`.

@@ -166,7 +166,8 @@ void Settings_SyncFromConfig(HWND hwndParent, const AppConfig *cfg)
     SendDlgItemMessageW(p1, IDC_SET_HOTKEY_CTRL, HKM_SETHOTKEY, (WPARAM)cfg->hotkeyCode, 0);
 
     /* Panel 2: General */
-    CheckDlgButton(p2, IDC_SET_CHK_STARTUP,       cfg->startWithWindows ? BST_CHECKED : BST_UNCHECKED);
+    CheckDlgButton(p2, IDC_SET_CHK_STARTUP, (IsPortableMode() ? FALSE : cfg->startWithWindows) ? BST_CHECKED : BST_UNCHECKED);
+    EnableWindow(GetDlgItem(p2, IDC_SET_CHK_STARTUP), !IsPortableMode());
     CheckDlgButton(p2, IDC_SET_CHK_MINIMIZED,     cfg->startMinimized ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_CONFIRM,       cfg->confirmBeforeClean ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_TOPMOST,       cfg->alwaysOnTop ? BST_CHECKED : BST_UNCHECKED);

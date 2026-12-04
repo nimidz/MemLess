@@ -606,6 +606,27 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
         {
             g_startHiddenFromTray = TRUE;
         }
+        {
+            const WCHAR *portArg = wcsstr(lpCmdLine, L"--portable");
+            if (portArg != NULL)
+            {
+                const WCHAR *p = portArg + 10;
+                WCHAR dirBuf[MAX_PATH] = {0};
+                int j = 0;
+                while (*p == L' ') p++;
+                if (*p == L'\"')
+                {
+                    p++;
+                    while (*p && *p != L'\"' && j < MAX_PATH - 1) dirBuf[j++] = *p++;
+                }
+                else
+                {
+                    while (*p && *p != L' ' && j < MAX_PATH - 1) dirBuf[j++] = *p++;
+                }
+                dirBuf[j] = L'\0';
+                if (dirBuf[0]) SetPortableMode(dirBuf);
+            }
+        }
     }
 
     for (;;)

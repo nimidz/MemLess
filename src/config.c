@@ -5,11 +5,36 @@
 #include <shlobj.h>
 #include <stdio.h>
 
+static BOOL g_isPortable = FALSE;
+static WCHAR g_portableDir[MAX_PATH] = {0};
+
+void SetPortableMode(LPCWSTR portableDir)
+{
+    if (portableDir && portableDir[0])
+    {
+        g_isPortable = TRUE;
+        wcsncpy(g_portableDir, portableDir, MAX_PATH - 1);
+        g_portableDir[MAX_PATH - 1] = L'\0';
+    }
+}
+
+BOOL IsPortableMode(void)
+{
+    return g_isPortable;
+}
+
 static void GetIniPath(WCHAR *outPath, DWORD cch)
 {
     WCHAR exePath[MAX_PATH] = {0};
     WCHAR appData[MAX_PATH] = {0};
     WCHAR *slash;
+
+    if (g_isPortable && g_portableDir[0])
+    {
+        _snwprintf(outPath, cch, L"%s\\MemLess.ini", g_portableDir);
+        outPath[cch - 1] = L'\0';
+        return;
+    }
 
     GetModuleFileNameW(NULL, exePath, MAX_PATH);
     if ((wcsstr(exePath, L"\\Program Files\\") || wcsstr(exePath, L"\\Program Files (x86)\\")) &&
@@ -109,7 +134,7 @@ void LoadAppConfig(AppConfig *cfg)
     if (cfg->autoCleanIntervalMin < 1)
         cfg->autoCleanIntervalMin = 1;
 
-    cfg->startWithWindows = GetPrivateProfileIntW(L"General", L"StartWithWindows", def.startWithWindows, ini) != 0;
+    cfg->startWithWindows = g_isPortable ? FALSE : (GetPrivateProfileIntW(L"General", L"StartWithWindows", def.startWithWindows, ini) != 0);
     cfg->startMinimized = GetPrivateProfileIntW(L"General", L"StartMinimized", def.startMinimized, ini) != 0;
     cfg->alwaysOnTop = GetPrivateProfileIntW(L"General", L"AlwaysOnTop", def.alwaysOnTop, ini) != 0;
     cfg->showBalloon = GetPrivateProfileIntW(L"General", L"ShowBalloon", def.showBalloon, ini) != 0;

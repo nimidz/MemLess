@@ -51,6 +51,9 @@ typedef struct _AppConfig {
     WCHAR language[48];
 } AppConfig;
 
+void SetPortableMode(LPCWSTR portableDir);
+BOOL IsPortableMode(void);
+
 /**
  * Resets all fields in `cfg` to factory defaults.
  */

@@ -71,7 +71,7 @@ link.exe /nologo /SUBSYSTEM:WINDOWS /LARGEADDRESSAWARE /OUT:build\MemLess-x86.ex
     %LIBS%
 if errorlevel 1 exit /b 1
 
-echo [4/6] Building Universal 3-slide Installer...
+echo [4/6] Building Universal Setup and Portable Launchers...
 rc.exe /nologo %ARM64_FLAG% /fo build\x86\installer.res installer\installer.rc
 if errorlevel 1 exit /b 1
 cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS %ARM64_FLAG% /I"installer" /I"src" /Fobuild\x86\ /c installer\installer.c
@@ -81,10 +81,21 @@ link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-Setup.exe ^
     user32.lib gdi32.lib comctl32.lib shell32.lib advapi32.lib ole32.lib uuid.lib
 if errorlevel 1 exit /b 1
 
-echo [5/6] Preparing GitHub Release installer...
+rc.exe /nologo %ARM64_FLAG% /fo build\x86\portable.res installer\portable.rc
+if errorlevel 1 exit /b 1
+cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS %ARM64_FLAG% /I"installer" /I"src" /Fobuild\x86\ /c installer\portable.c
+if errorlevel 1 exit /b 1
+link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-Portable.exe ^
+    build\x86\portable.obj build\x86\portable.res ^
+    user32.lib shell32.lib
+if errorlevel 1 exit /b 1
+
+echo [5/6] Preparing GitHub Release binaries...
 copy /y build\MemLess-Setup.exe build\MemLess.v1.0.0-Setup.exe >nul
+if errorlevel 1 exit /b 1
+copy /y build\MemLess-Portable.exe build\MemLess.v1.0.0-Portable.exe >nul
 if errorlevel 1 exit /b 1
 
 echo [6/6] Done!
-for %%A in (build\MemLess.v1.0.0-Setup.exe) do echo   %%A (%%~zA bytes)
+for %%A in (build\MemLess.v1.0.0-Setup.exe build\MemLess.v1.0.0-Portable.exe) do echo   %%A (%%~zA bytes)
 endlocal
