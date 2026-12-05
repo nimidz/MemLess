@@ -45,6 +45,7 @@ static DWORD WINAPI FlushWorkerThread(LPVOID lpParam)
 
     if (res)
     {
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
         ZeroMemory(res, sizeof(*res));
         if (!g_isElevated && (p->interactive || p->fromTray))
         {
@@ -158,10 +159,17 @@ static void ResetAutoCleanTimer(HWND hwnd)
 
 static void ApplyUpdatedSettings(HWND hwnd)
 {
+    static int s_lastLangIdx = -1;
+    int newLangIdx = I18N_FindLanguage(g_cfg.language);
     MemSnapshot snap;
-    I18N_SetLanguage(I18N_FindLanguage(g_cfg.language));
-    UI_ApplyLanguage(hwnd);
-    Settings_ApplyLanguage(hwnd);
+
+    if (newLangIdx != s_lastLangIdx)
+    {
+        s_lastLangIdx = newLangIdx;
+        I18N_SetLanguage(newLangIdx);
+        UI_ApplyLanguage(hwnd);
+        Settings_ApplyLanguage(hwnd);
+    }
     ApplyAlwaysOnTop(hwnd);
     ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
     ResetAutoCleanTimer(hwnd);

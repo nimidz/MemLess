@@ -473,14 +473,15 @@ static void PerformUninstall(void)
     {
         lstrcpynW(dir, selfExe, MAX_PATH);
         slash = wcsrchr(dir, L'\\');
-        if (slash) *slash = L'\0';
+        if (slash)
+            *slash = L'\0';
         GetTargetIniPath(dir, iniPath, MAX_PATH);
         GetPrivateProfileStringW(L"General", L"Language", L"English", langName, 48, iniPath);
         I18N_SetLanguage(I18N_FindLanguage(langName));
     }
 
-    if (MessageBoxW(NULL, I18N_Get(STR_UNINST_CONFIRM), I18N_Get(STR_UNINST_TITLE),
-                    MB_OKCANCEL | MB_ICONQUESTION) != IDOK)
+    if (MessageBoxW(NULL, I18N_Get(STR_UNINST_CONFIRM), I18N_Get(STR_UNINST_TITLE), MB_OKCANCEL | MB_ICONQUESTION) !=
+        IDOK)
         return;
 
     StopRunningInstances();
