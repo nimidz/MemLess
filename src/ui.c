@@ -624,8 +624,8 @@ BOOL UI_HandleMenuMeasureItem(HWND hwnd, LPMEASUREITEMSTRUCT mis)
     if (hOld) SelectObject(hdc, hOld);
     ReleaseDC(hwnd, hdc);
 
-    mis->itemWidth = (UINT)(sz.cx + 8);
-    mis->itemHeight = (UINT)(sz.cy + 6);
+    mis->itemWidth = (UINT)(sz.cx + 20);
+    mis->itemHeight = (UINT)(sz.cy + 8);
     return TRUE;
 }
 
@@ -648,15 +648,15 @@ BOOL UI_HandleMenuDrawItem(LPDRAWITEMSTRUCT dis)
     clean[j] = L'\0';
 
     hot = (dis->itemState & (ODS_SELECTED | ODS_HOTLIGHT)) != 0;
-    hBg = CreateSolidBrush(hot ? RGB(58, 62, 70) : RGB(38, 41, 46));
+    hBg = CreateSolidBrush(hot ? RGB(62, 66, 75) : RGB(38, 41, 46));
     FillRect(dis->hDC, &dis->rcItem, hBg);
     DeleteObject(hBg);
 
     SetBkMode(dis->hDC, TRANSPARENT);
-    SetTextColor(dis->hDC, RGB(224, 227, 231));
+    SetTextColor(dis->hDC, hot ? RGB(255, 255, 255) : RGB(224, 227, 231));
     hOld = g_fontNormal ? (HFONT)SelectObject(dis->hDC, g_fontNormal) : NULL;
     rc = dis->rcItem;
-    DrawTextW(dis->hDC, clean, j, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawTextW(dis->hDC, clean, j, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
     if (hOld) SelectObject(dis->hDC, hOld);
     return TRUE;
 }
