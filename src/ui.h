@@ -57,4 +57,10 @@ void UI_ApplyTheme(HWND hwnd, BOOL dark);
 BOOL UI_HandleMenuMeasureItem(HWND hwnd, LPMEASUREITEMSTRUCT mis);
 BOOL UI_HandleMenuDrawItem(LPDRAWITEMSTRUCT dis);
 
+/**
+ * Custom-draw helpers for the main Monitor ListView header in dark mode.
+ */
+BOOL UI_IsOverviewHeader(HWND hwndFrom);
+LRESULT UI_HandleHeaderCustomDraw(HWND hwndHdr, LPNMCUSTOMDRAW cd);
+
 #endif /* UI_H */

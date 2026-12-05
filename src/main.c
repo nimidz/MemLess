@@ -492,6 +492,10 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         {
             return UI_HandleOverviewCustomDraw((LPNMLVCUSTOMDRAW)lParam);
         }
+        if (UI_IsOverviewHeader(nm->hwndFrom) && nm->code == NM_CUSTOMDRAW)
+        {
+            return UI_HandleHeaderCustomDraw(nm->hwndFrom, (LPNMCUSTOMDRAW)lParam);
+        }
         if (nm->idFrom == IDC_BTN_FLUSH && nm->code == BCN_DROPDOWN)
         {
             UI_ShowFlushSplitMenu(hwnd);

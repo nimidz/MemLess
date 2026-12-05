@@ -565,14 +565,39 @@ void UI_Cleanup(void)
     }
 }
 
+static I18nKey SubmenuIdToKey(UINT id)
+{
+    switch (id)
+    {
+    case IDM_FILE_FLUSH: return STR_MENU_LESS_MEM;
+    case IDM_FILE_EXIT:  return STR_MENU_EXIT;
+    case IDM_HELP_ABOUT: return STR_MENU_ABOUT;
+    default:             return STR_MENU_ABOUT;
+    }
+}
+
 static void ApplyMenuBarTheme(HWND hwnd, BOOL dark)
 {
+    typedef int (WINAPI *PFN_SetPreferredAppMode)(int);
+    typedef void (WINAPI *PFN_FlushMenuThemes)(void);
     static const I18nKey kTopKeys[4] = { STR_MENU_ACTION, STR_MENU_MONITOR, STR_MENU_SETTINGS, STR_MENU_HELP };
     HMENU hMenu = GetMenu(hwnd);
+    HMODULE hUx;
     MENUINFO mi;
     int i;
 
     if (!hMenu) return;
+
+    hUx = LoadLibraryW(L"uxtheme.dll");
+    if (hUx)
+    {
+        PFN_SetPreferredAppMode pfnAppMode = (PFN_SetPreferredAppMode)GetProcAddress(hUx, MAKEINTRESOURCEA(135));
+        PFN_FlushMenuThemes pfnFlushMenus = (PFN_FlushMenuThemes)GetProcAddress(hUx, MAKEINTRESOURCEA(136));
+        if (pfnAppMode) pfnAppMode(dark ? 1 /* AllowDark */ : 0 /* Default */);
+        if (pfnFlushMenus) pfnFlushMenus();
+        FreeLibrary(hUx);
+    }
+
     if (dark && !g_hDarkMenuBrush)
         g_hDarkMenuBrush = CreateSolidBrush(RGB(38, 41, 46));
 
@@ -585,6 +610,7 @@ static void ApplyMenuBarTheme(HWND hwnd, BOOL dark)
     for (i = 0; i < 4; i++)
     {
         MENUITEMINFOW mii;
+        HMENU hSub;
         ZeroMemory(&mii, sizeof(mii));
         mii.cbSize = sizeof(mii);
         mii.fMask = MIIM_FTYPE | MIIM_DATA;
@@ -596,6 +622,35 @@ static void ApplyMenuBarTheme(HWND hwnd, BOOL dark)
                 mii.fType &= ~MFT_OWNERDRAW;
             mii.dwItemData = (ULONG_PTR)kTopKeys[i];
             SetMenuItemInfoW(hMenu, i, TRUE, &mii);
+        }
+
+        hSub = GetSubMenu(hMenu, i);
+        if (hSub)
+        {
+            int j, count = GetMenuItemCount(hSub);
+            for (j = 0; j < count; j++)
+            {
+                MENUITEMINFOW smii;
+                ZeroMemory(&smii, sizeof(smii));
+                smii.cbSize = sizeof(smii);
+                smii.fMask = MIIM_FTYPE | MIIM_ID | MIIM_DATA;
+                if (GetMenuItemInfoW(hSub, j, TRUE, &smii))
+                {
+                    if (dark)
+                    {
+                        smii.fType |= MFT_OWNERDRAW;
+                        smii.dwItemData = (smii.fType & MFT_SEPARATOR)
+                            ? (ULONG_PTR)0x20000
+                            : ((ULONG_PTR)0x10000 | (ULONG_PTR)SubmenuIdToKey(smii.wID));
+                    }
+                    else
+                    {
+                        smii.fType &= ~MFT_OWNERDRAW;
+                        smii.dwItemData = 0;
+                    }
+                    SetMenuItemInfoW(hSub, j, TRUE, &smii);
+                }
+            }
         }
     }
     DrawMenuBar(hwnd);
@@ -609,9 +664,18 @@ BOOL UI_HandleMenuMeasureItem(HWND hwnd, LPMEASUREITEMSTRUCT mis)
     LPCWSTR txt;
     WCHAR clean[64];
     int i, j = 0;
+    BOOL isSub;
 
     if (!mis || mis->CtlType != ODT_MENU) return FALSE;
-    txt = I18N_Get((I18nKey)mis->itemData);
+    if (mis->itemData == 0x20000)
+    {
+        mis->itemWidth = 80;
+        mis->itemHeight = 7;
+        return TRUE;
+    }
+
+    isSub = (mis->itemData & 0x10000) != 0;
+    txt = I18N_Get((I18nKey)(mis->itemData & 0xFFFF));
     for (i = 0; txt[i] && j < 63; i++)
     {
         if (txt[i] != L'&') clean[j++] = txt[i];
@@ -624,8 +688,8 @@ BOOL UI_HandleMenuMeasureItem(HWND hwnd, LPMEASUREITEMSTRUCT mis)
     if (hOld) SelectObject(hdc, hOld);
     ReleaseDC(hwnd, hdc);
 
-    mis->itemWidth = (UINT)(sz.cx + 20);
-    mis->itemHeight = (UINT)(sz.cy + 8);
+    mis->itemWidth = (UINT)(sz.cx + (isSub ? 36 : 8));
+    mis->itemHeight = (UINT)(sz.cy + (isSub ? 10 : 6));
     return TRUE;
 }
 
@@ -634,13 +698,31 @@ BOOL UI_HandleMenuDrawItem(LPDRAWITEMSTRUCT dis)
     LPCWSTR txt;
     WCHAR clean[64];
     int i, j = 0;
-    BOOL hot;
+    BOOL hot, isSub;
     HBRUSH hBg;
     HFONT hOld;
     RECT rc;
 
     if (!dis || dis->CtlType != ODT_MENU) return FALSE;
-    txt = I18N_Get((I18nKey)dis->itemData);
+
+    if (dis->itemData == 0x20000)
+    {
+        HPEN hPen = CreatePen(PS_SOLID, 1, RGB(66, 70, 78));
+        HPEN hOldPen;
+        int cy = (dis->rcItem.top + dis->rcItem.bottom) / 2;
+        hBg = CreateSolidBrush(RGB(38, 41, 46));
+        FillRect(dis->hDC, &dis->rcItem, hBg);
+        DeleteObject(hBg);
+        hOldPen = (HPEN)SelectObject(dis->hDC, hPen);
+        MoveToEx(dis->hDC, dis->rcItem.left + 8, cy, NULL);
+        LineTo(dis->hDC, dis->rcItem.right - 8, cy);
+        SelectObject(dis->hDC, hOldPen);
+        DeleteObject(hPen);
+        return TRUE;
+    }
+
+    isSub = (dis->itemData & 0x10000) != 0;
+    txt = I18N_Get((I18nKey)(dis->itemData & 0xFFFF));
     for (i = 0; txt[i] && j < 63; i++)
     {
         if (txt[i] != L'&') clean[j++] = txt[i];
@@ -648,17 +730,91 @@ BOOL UI_HandleMenuDrawItem(LPDRAWITEMSTRUCT dis)
     clean[j] = L'\0';
 
     hot = (dis->itemState & (ODS_SELECTED | ODS_HOTLIGHT)) != 0;
-    hBg = CreateSolidBrush(hot ? RGB(62, 66, 75) : RGB(38, 41, 46));
+    hBg = CreateSolidBrush(hot ? RGB(58, 62, 70) : RGB(38, 41, 46));
     FillRect(dis->hDC, &dis->rcItem, hBg);
     DeleteObject(hBg);
 
     SetBkMode(dis->hDC, TRANSPARENT);
-    SetTextColor(dis->hDC, hot ? RGB(255, 255, 255) : RGB(224, 227, 231));
+    SetTextColor(dis->hDC, RGB(224, 227, 231));
     hOld = g_fontNormal ? (HFONT)SelectObject(dis->hDC, g_fontNormal) : NULL;
     rc = dis->rcItem;
-    DrawTextW(dis->hDC, clean, j, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
+    if (isSub)
+    {
+        rc.left += 16;
+        DrawTextW(dis->hDC, clean, j, &rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    }
+    else
+    {
+        DrawTextW(dis->hDC, clean, j, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    }
     if (hOld) SelectObject(dis->hDC, hOld);
     return TRUE;
+}
+
+BOOL UI_IsOverviewHeader(HWND hwndFrom)
+{
+    return (g_listOverview && hwndFrom && hwndFrom == ListView_GetHeader(g_listOverview));
+}
+
+LRESULT UI_HandleHeaderCustomDraw(HWND hwndHdr, LPNMCUSTOMDRAW cd)
+{
+    static const I18nKey kColKeys[4] = { STR_COL_POOL, STR_COL_USED, STR_COL_FREE, STR_COL_LOAD };
+    if (!g_darkMode || !cd)
+        return CDRF_DODEFAULT;
+
+    if (cd->dwDrawStage == CDDS_PREPAINT)
+    {
+        RECT rcHdr;
+        HBRUSH hBg = CreateSolidBrush(RGB(48, 52, 58));
+        HPEN hPen = CreatePen(PS_SOLID, 1, RGB(66, 70, 78));
+        HPEN hOldPen;
+        GetClientRect(hwndHdr, &rcHdr);
+        FillRect(cd->hdc, &rcHdr, hBg);
+        DeleteObject(hBg);
+        hOldPen = (HPEN)SelectObject(cd->hdc, hPen);
+        MoveToEx(cd->hdc, rcHdr.left, rcHdr.bottom - 1, NULL);
+        LineTo(cd->hdc, rcHdr.right, rcHdr.bottom - 1);
+        SelectObject(cd->hdc, hOldPen);
+        DeleteObject(hPen);
+        return CDRF_NOTIFYITEMDRAW;
+    }
+
+    if (cd->dwDrawStage == CDDS_ITEMPREPAINT)
+    {
+        int idx = (int)cd->dwItemSpec;
+        RECT rc = cd->rc;
+        HBRUSH hBg = CreateSolidBrush((cd->uItemState & CDIS_HOT) ? RGB(58, 62, 70) : RGB(48, 52, 58));
+        HPEN hPen = CreatePen(PS_SOLID, 1, RGB(66, 70, 78));
+        HPEN hOldPen;
+        HFONT hOldFont;
+        UINT fmt = (idx == 0) ? (DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS)
+                              : (DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+        FillRect(cd->hdc, &rc, hBg);
+        DeleteObject(hBg);
+
+        hOldPen = (HPEN)SelectObject(cd->hdc, hPen);
+        MoveToEx(cd->hdc, rc.right - 1, rc.top + 3, NULL);
+        LineTo(cd->hdc, rc.right - 1, rc.bottom - 3);
+        MoveToEx(cd->hdc, rc.left, rc.bottom - 1, NULL);
+        LineTo(cd->hdc, rc.right, rc.bottom - 1);
+        SelectObject(cd->hdc, hOldPen);
+        DeleteObject(hPen);
+
+        if (idx >= 0 && idx < 4)
+        {
+            rc.left += 6;
+            rc.right -= 6;
+            SetBkMode(cd->hdc, TRANSPARENT);
+            SetTextColor(cd->hdc, RGB(224, 227, 231));
+            hOldFont = g_fontNormal ? (HFONT)SelectObject(cd->hdc, g_fontNormal) : NULL;
+            DrawTextW(cd->hdc, I18N_Get(kColKeys[idx]), -1, &rc, fmt);
+            if (hOldFont) SelectObject(cd->hdc, hOldFont);
+        }
+        return CDRF_SKIPDEFAULT;
+    }
+
+    return CDRF_DODEFAULT;
 }
 
 void UI_ApplyTheme(HWND hwnd, BOOL dark)
@@ -705,6 +861,8 @@ void UI_ApplyTheme(HWND hwnd, BOOL dark)
 
     if (g_listOverview)
     {
+        ListView_SetExtendedListViewStyle(g_listOverview,
+            LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | (dark ? 0 : LVS_EX_GRIDLINES));
         ListView_SetBkColor(g_listOverview, bgSurf);
         ListView_SetTextBkColor(g_listOverview, bgSurf);
         ListView_SetTextColor(g_listOverview, txtCol);
