@@ -409,6 +409,16 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         }
         break;
 
+    case WM_MEASUREITEM:
+        if (UI_HandleMenuMeasureItem(hwnd, (LPMEASUREITEMSTRUCT)lParam))
+            return TRUE;
+        break;
+
+    case WM_DRAWITEM:
+        if (UI_HandleMenuDrawItem((LPDRAWITEMSTRUCT)lParam))
+            return TRUE;
+        break;
+
     case WM_SIZE:
         if (wParam == SIZE_MINIMIZED)
         {

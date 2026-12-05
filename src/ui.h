@@ -51,4 +51,10 @@ void UI_ApplyLanguage(HWND hwnd);
  */
 void UI_ApplyTheme(HWND hwnd, BOOL dark);
 
+/**
+ * Handles WM_MEASUREITEM / WM_DRAWITEM for dark-mode menu bar items.
+ */
+BOOL UI_HandleMenuMeasureItem(HWND hwnd, LPMEASUREITEMSTRUCT mis);
+BOOL UI_HandleMenuDrawItem(LPDRAWITEMSTRUCT dis);
+
 #endif /* UI_H */

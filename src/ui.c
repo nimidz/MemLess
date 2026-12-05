@@ -17,6 +17,8 @@ static HWND g_listOverview = NULL;
 static HWND g_btnFlush = NULL;
 static BOOL g_overviewExpanded = TRUE;
 static BOOL g_darkMode = FALSE;
+static HBRUSH g_hDarkMenuBrush = NULL;
+static void ApplyMenuBarTheme(HWND hwnd, BOOL dark);
 
 static DWORD g_physPct = 0;
 static DWORD g_pagePct = 0;
@@ -346,6 +348,7 @@ void UI_ApplyLanguage(HWND hwnd)
         ModifyMenuW(hMenu, IDM_FILE_EXIT, MF_BYCOMMAND | MF_STRING, IDM_FILE_EXIT, I18N_Get(STR_MENU_EXIT));
         ModifyMenuW(hMenu, IDM_HELP_ABOUT, MF_BYCOMMAND | MF_STRING, IDM_HELP_ABOUT, I18N_Get(STR_MENU_ABOUT));
         DrawMenuBar(hwnd);
+        if (g_darkMode) ApplyMenuBarTheme(hwnd, TRUE);
     }
 
     if (g_btnFlush)
@@ -562,6 +565,102 @@ void UI_Cleanup(void)
     }
 }
 
+static void ApplyMenuBarTheme(HWND hwnd, BOOL dark)
+{
+    static const I18nKey kTopKeys[4] = { STR_MENU_ACTION, STR_MENU_MONITOR, STR_MENU_SETTINGS, STR_MENU_HELP };
+    HMENU hMenu = GetMenu(hwnd);
+    MENUINFO mi;
+    int i;
+
+    if (!hMenu) return;
+    if (dark && !g_hDarkMenuBrush)
+        g_hDarkMenuBrush = CreateSolidBrush(RGB(38, 41, 46));
+
+    ZeroMemory(&mi, sizeof(mi));
+    mi.cbSize = sizeof(mi);
+    mi.fMask = MIM_BACKGROUND | MIM_APPLYTOSUBMENUS;
+    mi.hbrBack = dark ? g_hDarkMenuBrush : NULL;
+    SetMenuInfo(hMenu, &mi);
+
+    for (i = 0; i < 4; i++)
+    {
+        MENUITEMINFOW mii;
+        ZeroMemory(&mii, sizeof(mii));
+        mii.cbSize = sizeof(mii);
+        mii.fMask = MIIM_FTYPE | MIIM_DATA;
+        if (GetMenuItemInfoW(hMenu, i, TRUE, &mii))
+        {
+            if (dark)
+                mii.fType |= MFT_OWNERDRAW;
+            else
+                mii.fType &= ~MFT_OWNERDRAW;
+            mii.dwItemData = (ULONG_PTR)kTopKeys[i];
+            SetMenuItemInfoW(hMenu, i, TRUE, &mii);
+        }
+    }
+    DrawMenuBar(hwnd);
+}
+
+BOOL UI_HandleMenuMeasureItem(HWND hwnd, LPMEASUREITEMSTRUCT mis)
+{
+    HDC hdc;
+    HFONT hOld;
+    SIZE sz = { 48, 20 };
+    LPCWSTR txt;
+    WCHAR clean[64];
+    int i, j = 0;
+
+    if (!mis || mis->CtlType != ODT_MENU) return FALSE;
+    txt = I18N_Get((I18nKey)mis->itemData);
+    for (i = 0; txt[i] && j < 63; i++)
+    {
+        if (txt[i] != L'&') clean[j++] = txt[i];
+    }
+    clean[j] = L'\0';
+
+    hdc = GetDC(hwnd);
+    hOld = g_fontNormal ? (HFONT)SelectObject(hdc, g_fontNormal) : NULL;
+    GetTextExtentPoint32W(hdc, clean, j, &sz);
+    if (hOld) SelectObject(hdc, hOld);
+    ReleaseDC(hwnd, hdc);
+
+    mis->itemWidth = (UINT)(sz.cx + 8);
+    mis->itemHeight = (UINT)(sz.cy + 6);
+    return TRUE;
+}
+
+BOOL UI_HandleMenuDrawItem(LPDRAWITEMSTRUCT dis)
+{
+    LPCWSTR txt;
+    WCHAR clean[64];
+    int i, j = 0;
+    BOOL hot;
+    HBRUSH hBg;
+    HFONT hOld;
+    RECT rc;
+
+    if (!dis || dis->CtlType != ODT_MENU) return FALSE;
+    txt = I18N_Get((I18nKey)dis->itemData);
+    for (i = 0; txt[i] && j < 63; i++)
+    {
+        if (txt[i] != L'&') clean[j++] = txt[i];
+    }
+    clean[j] = L'\0';
+
+    hot = (dis->itemState & (ODS_SELECTED | ODS_HOTLIGHT)) != 0;
+    hBg = CreateSolidBrush(hot ? RGB(58, 62, 70) : RGB(38, 41, 46));
+    FillRect(dis->hDC, &dis->rcItem, hBg);
+    DeleteObject(hBg);
+
+    SetBkMode(dis->hDC, TRANSPARENT);
+    SetTextColor(dis->hDC, RGB(224, 227, 231));
+    hOld = g_fontNormal ? (HFONT)SelectObject(dis->hDC, g_fontNormal) : NULL;
+    rc = dis->rcItem;
+    DrawTextW(dis->hDC, clean, j, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    if (hOld) SelectObject(dis->hDC, hOld);
+    return TRUE;
+}
+
 void UI_ApplyTheme(HWND hwnd, BOOL dark)
 {
     typedef HRESULT (WINAPI *PFN_DwmSetWindowAttribute)(HWND, DWORD, LPCVOID, DWORD);
@@ -594,7 +693,12 @@ void UI_ApplyTheme(HWND hwnd, BOOL dark)
             LPCWSTR themeName = dark ? L"DarkMode_Explorer" : L"Explorer";
             if (g_btnFlush) pfnTheme(g_btnFlush, themeName, NULL);
             if (g_btnToggleOverview) pfnTheme(g_btnToggleOverview, themeName, NULL);
-            if (g_listOverview) pfnTheme(g_listOverview, themeName, NULL);
+            if (g_listOverview)
+            {
+                HWND hHdr = ListView_GetHeader(g_listOverview);
+                pfnTheme(g_listOverview, themeName, NULL);
+                if (hHdr) pfnTheme(hHdr, dark ? L"DarkMode_ItemsView" : L"Explorer", NULL);
+            }
         }
         FreeLibrary(hUx);
     }
@@ -611,5 +715,6 @@ void UI_ApplyTheme(HWND hwnd, BOOL dark)
         InvalidateRect(g_graphRam, NULL, FALSE);
 
     Settings_ApplyTheme(dark);
+    ApplyMenuBarTheme(hwnd, dark);
     RedrawWindow(hwnd, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
 }

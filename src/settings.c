@@ -830,7 +830,11 @@ static BOOL CALLBACK ThemeChildEnumProc(HWND hwnd, LPARAM lParam)
         else if (style != BS_OWNERDRAW)
             pfn(hwnd, g_darkMode ? L"DarkMode_Explorer" : L"Explorer", NULL);
     }
-    else if (_wcsicmp(cls, L"ComboBox") == 0 || _wcsicmp(cls, L"Edit") == 0 ||
+    else if (_wcsicmp(cls, L"ComboBox") == 0 || _wcsicmp(cls, L"msctls_updown32") == 0)
+    {
+        pfn(hwnd, g_darkMode ? L"DarkMode_CFD" : L"Explorer", NULL);
+    }
+    else if (_wcsicmp(cls, L"Edit") == 0 ||
              _wcsicmp(cls, L"SysListView32") == 0 || _wcsicmp(cls, L"ListBox") == 0)
     {
         pfn(hwnd, g_darkMode ? L"DarkMode_Explorer" : L"Explorer", NULL);
