@@ -84,6 +84,7 @@ void ResetAppConfigDefaults(AppConfig *cfg)
     cfg->pauseOnFullscreen = TRUE;
     cfg->checkUpdates = TRUE;
     cfg->lastUpdateCheckSec = 0;
+    cfg->darkMode = FALSE;
 
     cfg->hotkeyEnabled = FALSE;
     cfg->hotkeyCode = MAKEWORD('F', HOTKEYF_CONTROL | HOTKEYF_ALT);
@@ -150,6 +151,7 @@ void LoadAppConfig(AppConfig *cfg)
         GetPrivateProfileStringW(L"General", L"LastUpdateCheck", L"0", tsBuf, 32, ini);
         cfg->lastUpdateCheckSec = _wcstoui64(tsBuf, NULL, 10);
     }
+    cfg->darkMode = GetPrivateProfileIntW(L"General", L"DarkMode", def.darkMode, ini) != 0;
 
     cfg->hotkeyEnabled = GetPrivateProfileIntW(L"General", L"HotkeyEnabled", def.hotkeyEnabled, ini) != 0;
     cfg->hotkeyCode = (DWORD)GetPrivateProfileIntW(L"General", L"HotkeyCode", (INT)def.hotkeyCode, ini);
@@ -215,6 +217,7 @@ void SaveAppConfig(const AppConfig *cfg)
         tsBuf[31] = L'\0';
         WritePrivateProfileStringW(L"General", L"LastUpdateCheck", tsBuf, ini);
     }
+    WriteIntIni(L"General", L"DarkMode", cfg->darkMode ? 1 : 0, ini);
     WriteIntIni(L"General", L"HotkeyEnabled", cfg->hotkeyEnabled ? 1 : 0, ini);
     WriteIntIni(L"General", L"HotkeyCode", cfg->hotkeyCode, ini);
     WriteIntIni(L"General", L"AutoRefreshProcesses", cfg->autoRefreshProcesses ? 1 : 0, ini);

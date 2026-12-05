@@ -74,6 +74,8 @@
 #define IDC_SET_LBL_LANG 2105
 #define IDC_SET_COMBO_LANG 2106
 #define IDC_SET_CHK_UPDATE 2107
+#define IDC_SET_LBL_THEME 2108
+#define IDC_SET_COMBO_THEME 2109
 
 /* Settings - Memory cleaning */
 #define IDC_SET_GRP_REGIONS 2200

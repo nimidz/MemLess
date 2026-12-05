@@ -46,4 +46,9 @@ void UI_Cleanup(void);
  */
 void UI_ApplyLanguage(HWND hwnd);
 
+/**
+ * Applies Light (FALSE) or Soft Dark (TRUE) theme to main window and controls.
+ */
+void UI_ApplyTheme(HWND hwnd, BOOL dark);
+
 #endif /* UI_H */

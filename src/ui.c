@@ -16,6 +16,7 @@ static HWND g_btnToggleOverview = NULL;
 static HWND g_listOverview = NULL;
 static HWND g_btnFlush = NULL;
 static BOOL g_overviewExpanded = TRUE;
+static BOOL g_darkMode = FALSE;
 
 static DWORD g_physPct = 0;
 static DWORD g_pagePct = 0;
@@ -62,27 +63,29 @@ static LRESULT CALLBACK RamGraphWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
 
             if (curPct >= g_critPct)
             {
-                lineColor = g_critColor;
-                fillColor = RGB((GetRValue(g_critColor) + 255 * 3) / 4, (GetGValue(g_critColor) + 255 * 3) / 4,
-                                (GetBValue(g_critColor) + 255 * 3) / 4);
-                borderColor = g_critColor;
+                lineColor = g_darkMode ? RGB(220, 96, 96) : g_critColor;
+                fillColor = g_darkMode ? RGB(88, 44, 48)
+                                       : RGB((GetRValue(g_critColor) + 255 * 3) / 4, (GetGValue(g_critColor) + 255 * 3) / 4,
+                                             (GetBValue(g_critColor) + 255 * 3) / 4);
+                borderColor = g_darkMode ? RGB(150, 70, 74) : g_critColor;
             }
             else if (curPct >= g_warnPct)
             {
-                lineColor = g_warnColor;
-                fillColor = RGB((GetRValue(g_warnColor) + 255 * 3) / 4, (GetGValue(g_warnColor) + 255 * 3) / 4,
-                                (GetBValue(g_warnColor) + 255 * 3) / 4);
-                borderColor = g_warnColor;
+                lineColor = g_darkMode ? RGB(220, 158, 66) : g_warnColor;
+                fillColor = g_darkMode ? RGB(84, 66, 38)
+                                       : RGB((GetRValue(g_warnColor) + 255 * 3) / 4, (GetGValue(g_warnColor) + 255 * 3) / 4,
+                                             (GetBValue(g_warnColor) + 255 * 3) / 4);
+                borderColor = g_darkMode ? RGB(148, 108, 52) : g_warnColor;
             }
             else
             {
-                lineColor = RGB(17, 125, 187);
-                fillColor = RGB(217, 236, 249);
-                borderColor = RGB(130, 175, 208);
+                lineColor   = g_darkMode ? RGB(96, 148, 204) : RGB(17, 125, 187);
+                fillColor   = g_darkMode ? RGB(54, 78, 106)  : RGB(217, 236, 249);
+                borderColor = g_darkMode ? RGB(68, 73, 80)   : RGB(130, 175, 208);
             }
-            gridColor = RGB(230, 238, 246);
+            gridColor = g_darkMode ? RGB(52, 56, 62) : RGB(230, 238, 246);
 
-            hBg = CreateSolidBrush(RGB(252, 253, 255));
+            hBg = CreateSolidBrush(g_darkMode ? RGB(40, 43, 48) : RGB(252, 253, 255));
             FillRect(hdcMem, &rc, hBg);
             DeleteObject(hBg);
 
@@ -142,7 +145,7 @@ static LRESULT CALLBACK RamGraphWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
             {
                 hOldFont = (HFONT)SelectObject(hdcMem, g_fontNormal);
                 SetBkMode(hdcMem, TRANSPARENT);
-                SetTextColor(hdcMem, RGB(50, 60, 70));
+                SetTextColor(hdcMem, g_darkMode ? RGB(224, 227, 231) : RGB(50, 60, 70));
                 rcTxt.left = 6;
                 rcTxt.top = 3;
                 rcTxt.right = w - 6;
@@ -511,12 +514,18 @@ LRESULT UI_HandleOverviewCustomDraw(LPNMLVCUSTOMDRAW cd)
 
         if (pct >= g_critPct)
         {
-            cd->clrText = g_critColor;
+            cd->clrText = g_darkMode ? RGB(230, 108, 108) : g_critColor;
             return CDRF_NEWFONT;
         }
         else if (pct >= g_warnPct)
         {
-            cd->clrText = g_warnColor;
+            cd->clrText = g_darkMode ? RGB(228, 168, 76) : g_warnColor;
+            return CDRF_NEWFONT;
+        }
+        else if (g_darkMode)
+        {
+            cd->clrText = RGB(224, 227, 231);
+            cd->clrTextBk = RGB(40, 43, 48);
             return CDRF_NEWFONT;
         }
     }
@@ -551,4 +560,56 @@ void UI_Cleanup(void)
         DeleteObject(g_fontNormal);
         g_fontNormal = NULL;
     }
+}
+
+void UI_ApplyTheme(HWND hwnd, BOOL dark)
+{
+    typedef HRESULT (WINAPI *PFN_DwmSetWindowAttribute)(HWND, DWORD, LPCVOID, DWORD);
+    typedef HRESULT (WINAPI *PFN_SetWindowTheme)(HWND, LPCWSTR, LPCWSTR);
+    HMODULE hDwm, hUx;
+    COLORREF bgSurf = dark ? RGB(40, 43, 48) : GetSysColor(COLOR_WINDOW);
+    COLORREF txtCol = dark ? RGB(224, 227, 231) : GetSysColor(COLOR_WINDOWTEXT);
+
+    g_darkMode = dark;
+
+    hDwm = LoadLibraryW(L"dwmapi.dll");
+    if (hDwm)
+    {
+        PFN_DwmSetWindowAttribute pfnDwm = (PFN_DwmSetWindowAttribute)GetProcAddress(hDwm, "DwmSetWindowAttribute");
+        if (pfnDwm)
+        {
+            BOOL val = dark ? TRUE : FALSE;
+            if (FAILED(pfnDwm(hwnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &val, sizeof(val))))
+                pfnDwm(hwnd, 19, &val, sizeof(val));
+        }
+        FreeLibrary(hDwm);
+    }
+
+    hUx = LoadLibraryW(L"uxtheme.dll");
+    if (hUx)
+    {
+        PFN_SetWindowTheme pfnTheme = (PFN_SetWindowTheme)GetProcAddress(hUx, "SetWindowTheme");
+        if (pfnTheme)
+        {
+            LPCWSTR themeName = dark ? L"DarkMode_Explorer" : L"Explorer";
+            if (g_btnFlush) pfnTheme(g_btnFlush, themeName, NULL);
+            if (g_btnToggleOverview) pfnTheme(g_btnToggleOverview, themeName, NULL);
+            if (g_listOverview) pfnTheme(g_listOverview, themeName, NULL);
+        }
+        FreeLibrary(hUx);
+    }
+
+    if (g_listOverview)
+    {
+        ListView_SetBkColor(g_listOverview, bgSurf);
+        ListView_SetTextBkColor(g_listOverview, bgSurf);
+        ListView_SetTextColor(g_listOverview, txtCol);
+        InvalidateRect(g_listOverview, NULL, TRUE);
+    }
+
+    if (g_graphRam)
+        InvalidateRect(g_graphRam, NULL, FALSE);
+
+    Settings_ApplyTheme(dark);
+    RedrawWindow(hwnd, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
 }

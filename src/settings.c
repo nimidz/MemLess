@@ -14,6 +14,9 @@ static HWND g_catPanels[5] = { NULL, NULL, NULL, NULL, NULL };
 static int  g_activeCat = 0;
 static BOOL g_visible   = FALSE;
 static BOOL g_syncing   = FALSE;
+static BOOL g_darkMode  = FALSE;
+static HBRUSH g_hDarkBgBrush   = NULL;
+static HBRUSH g_hDarkSurfBrush = NULL;
 
 static COLORREF g_normalColorPreview = RGB(28, 132, 68);
 static COLORREF g_warnColorPreview = RGB(202, 128, 12);
@@ -52,8 +55,20 @@ static LRESULT CALLBACK SettingsPageWndProc(HWND hwnd, UINT msg, WPARAM wParam, 
     if (msg == WM_ERASEBKGND) {
         RECT rc;
         GetClientRect(hwnd, &rc);
-        FillRect((HDC)wParam, &rc, (HBRUSH)(COLOR_BTNFACE + 1));
+        FillRect((HDC)wParam, &rc, (g_darkMode && g_hDarkBgBrush) ? g_hDarkBgBrush : (HBRUSH)(COLOR_BTNFACE + 1));
         return 1;
+    }
+    if (g_darkMode && (msg == WM_CTLCOLORSTATIC || msg == WM_CTLCOLORBTN)) {
+        HDC hdc = (HDC)wParam;
+        SetBkMode(hdc, TRANSPARENT);
+        SetTextColor(hdc, RGB(224, 227, 231));
+        return (LRESULT)(g_hDarkBgBrush ? g_hDarkBgBrush : GetStockObject(BLACK_BRUSH));
+    }
+    if (g_darkMode && (msg == WM_CTLCOLOREDIT || msg == WM_CTLCOLORLISTBOX)) {
+        HDC hdc = (HDC)wParam;
+        SetBkColor(hdc, RGB(40, 43, 48));
+        SetTextColor(hdc, RGB(224, 227, 231));
+        return (LRESULT)(g_hDarkSurfBrush ? g_hDarkSurfBrush : GetStockObject(BLACK_BRUSH));
     }
     if (msg == WM_DRAWITEM) {
         LPDRAWITEMSTRUCT dis = (LPDRAWITEMSTRUCT)lParam;
@@ -174,6 +189,7 @@ void Settings_SyncFromConfig(HWND hwndParent, const AppConfig *cfg)
     CheckDlgButton(p2, IDC_SET_CHK_BALLOON,       cfg->showBalloon ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_UPDATE,        cfg->checkUpdates ? BST_CHECKED : BST_UNCHECKED);
     SendDlgItemMessageW(p2, IDC_SET_COMBO_LANG, CB_SETCURSEL, I18N_FindLanguage(cfg->language), 0);
+    SendDlgItemMessageW(p2, IDC_SET_COMBO_THEME, CB_SETCURSEL, cfg->darkMode ? 1 : 0, 0);
 
     /* Panel 3: Tray */
     SendDlgItemMessageW(p3, IDC_SET_COMBO_TRAYSTYLE, CB_SETCURSEL,
@@ -253,6 +269,7 @@ static void ReadFromUI(AppConfig *cfg)
     val = (int)SendDlgItemMessageW(p2, IDC_SET_COMBO_LANG, CB_GETCURSEL, 0, 0);
     wcsncpy(cfg->language, I18N_GetLanguageName(val), 47);
     cfg->language[47] = L'\0';
+    cfg->darkMode = ((int)SendDlgItemMessageW(p2, IDC_SET_COMBO_THEME, CB_GETCURSEL, 0, 0) == 1);
 
     val = (int)SendDlgItemMessageW(p3, IDC_SET_SPIN_WARN, UDM_GETPOS32, 0, 0);
     if (val < 10) val = 10;
@@ -427,6 +444,14 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
     for (i = 0; i < I18N_LANG_COUNT; i++) {
         SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)I18N_GetLanguageName(i));
     }
+    MakeCtrl(g_catPanels[2], hInst, L"STATIC", L"Theme:",
+        WS_CHILD | WS_VISIBLE, 0, 14, 232, 96, 20, IDC_SET_LBL_THEME, hFont);
+    hCombo = MakeCtrl(g_catPanels[2], hInst, L"COMBOBOX", L"",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST, 0,
+        118, 229, 170, 90, IDC_SET_COMBO_THEME, hFont);
+    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Light");
+    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Dark");
+    SendMessageW(hCombo, CB_SETCURSEL, 0, 0);
 
     /* --- Panel 3: Tray --- */
     MakeCtrl(g_catPanels[3], hInst, L"BUTTON", L"Icon & Colors",
@@ -685,7 +710,8 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
     }
 
     if ((id == IDC_SET_COMBO_TRAYSTYLE || id == IDC_SET_COMBO_LCLICK ||
-         id == IDC_SET_COMBO_MCLICK || id == IDC_SET_COMBO_LANG) && code == CBN_SELCHANGE) {
+         id == IDC_SET_COMBO_MCLICK || id == IDC_SET_COMBO_LANG ||
+         id == IDC_SET_COMBO_THEME) && code == CBN_SELCHANGE) {
         ApplyRealtime(hwndParent, cfg);
         return TRUE;
     }
@@ -748,6 +774,16 @@ void Settings_ApplyLanguage(HWND hwndParent)
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_BALLOON,       I18N_Get(STR_CHK_BALLOON));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_UPDATE,        I18N_Get(STR_CHK_CHECK_UPDATE));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_LBL_LANG,          I18N_Get(STR_LBL_LANGUAGE));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_LBL_THEME,         I18N_Get(STR_LBL_THEME));
+        {
+            HWND hTheme = GetDlgItem(g_catPanels[2], IDC_SET_COMBO_THEME);
+            int selTheme = (int)SendMessageW(hTheme, CB_GETCURSEL, 0, 0);
+            if (selTheme < 0) selTheme = 0;
+            SendMessageW(hTheme, CB_RESETCONTENT, 0, 0);
+            SendMessageW(hTheme, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_THEME_LIGHT));
+            SendMessageW(hTheme, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_THEME_DARK));
+            SendMessageW(hTheme, CB_SETCURSEL, selTheme, 0);
+        }
     }
     if (g_catPanels[3]) {
         HWND hStyle = GetDlgItem(g_catPanels[3], IDC_SET_COMBO_TRAYSTYLE);
@@ -776,5 +812,77 @@ void Settings_ApplyLanguage(HWND hwndParent)
         SetDlgItemTextW(g_catPanels[4], IDC_SET_LBL_ADV_INFO,     I18N_Get(STR_LBL_ADMIN_NOTE));
         SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_OPEN_INI,     I18N_Get(STR_BTN_OPEN_INI));
         SetDlgItemTextW(g_catPanels[4], IDC_SET_BTN_CHECK_UPDATE, I18N_Get(STR_BTN_CHECK_UPDATE));
+    }
+}
+
+typedef HRESULT (WINAPI *PFN_SetWindowTheme_S)(HWND, LPCWSTR, LPCWSTR);
+
+static BOOL CALLBACK ThemeChildEnumProc(HWND hwnd, LPARAM lParam)
+{
+    PFN_SetWindowTheme_S pfn = (PFN_SetWindowTheme_S)lParam;
+    WCHAR cls[32] = {0};
+    GetClassNameW(hwnd, cls, 32);
+    if (_wcsicmp(cls, L"Button") == 0)
+    {
+        LONG style = GetWindowLongW(hwnd, GWL_STYLE) & BS_TYPEMASK;
+        if (style == BS_GROUPBOX || style == BS_AUTOCHECKBOX || style == BS_CHECKBOX)
+            pfn(hwnd, g_darkMode ? L"" : NULL, g_darkMode ? L"" : NULL);
+        else if (style != BS_OWNERDRAW)
+            pfn(hwnd, g_darkMode ? L"DarkMode_Explorer" : L"Explorer", NULL);
+    }
+    else if (_wcsicmp(cls, L"ComboBox") == 0 || _wcsicmp(cls, L"Edit") == 0 ||
+             _wcsicmp(cls, L"SysListView32") == 0 || _wcsicmp(cls, L"ListBox") == 0)
+    {
+        pfn(hwnd, g_darkMode ? L"DarkMode_Explorer" : L"Explorer", NULL);
+    }
+    return TRUE;
+}
+
+void Settings_ApplyTheme(BOOL dark)
+{
+    HMODULE hUx;
+    PFN_SetWindowTheme_S pfnTheme = NULL;
+    HWND hListReg;
+    COLORREF bgSurf = dark ? RGB(40, 43, 48) : GetSysColor(COLOR_WINDOW);
+    COLORREF txtCol = dark ? RGB(224, 227, 231) : GetSysColor(COLOR_WINDOWTEXT);
+    int i;
+
+    g_darkMode = dark;
+    if (!g_hDarkBgBrush)   g_hDarkBgBrush   = CreateSolidBrush(RGB(32, 34, 37));
+    if (!g_hDarkSurfBrush) g_hDarkSurfBrush = CreateSolidBrush(RGB(40, 43, 48));
+
+    hUx = LoadLibraryW(L"uxtheme.dll");
+    if (hUx)
+        pfnTheme = (PFN_SetWindowTheme_S)GetProcAddress(hUx, "SetWindowTheme");
+
+    if (pfnTheme)
+    {
+        if (g_hListCat) pfnTheme(g_hListCat, dark ? L"DarkMode_Explorer" : L"Explorer", NULL);
+        if (g_hParent)
+        {
+            HWND hReset = GetDlgItem(g_hParent, IDC_SET_BTN_RESET);
+            HWND hBack  = GetDlgItem(g_hParent, IDC_SET_BTN_BACK);
+            if (hReset) pfnTheme(hReset, dark ? L"DarkMode_Explorer" : L"Explorer", NULL);
+            if (hBack)  pfnTheme(hBack,  dark ? L"DarkMode_Explorer" : L"Explorer", NULL);
+        }
+        for (i = 0; i < 5; i++)
+        {
+            if (g_catPanels[i])
+                EnumChildWindows(g_catPanels[i], ThemeChildEnumProc, (LPARAM)pfnTheme);
+        }
+    }
+
+    if (hUx) FreeLibrary(hUx);
+
+    if (g_catPanels[0])
+    {
+        hListReg = GetDlgItem(g_catPanels[0], IDC_SET_LIST_REGIONS);
+        if (hListReg)
+        {
+            ListView_SetBkColor(hListReg, bgSurf);
+            ListView_SetTextBkColor(hListReg, bgSurf);
+            ListView_SetTextColor(hListReg, txtCol);
+            InvalidateRect(hListReg, NULL, TRUE);
+        }
     }
 }

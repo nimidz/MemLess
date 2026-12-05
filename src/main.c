@@ -22,6 +22,8 @@ static BOOL g_startHiddenFromTray = FALSE;
 static UINT g_wmTaskbarCreated = 0;
 static BOOL g_trayInitialized = FALSE;
 static volatile LONG g_flushBusy = 0;
+static HBRUSH g_hDarkMainBg = NULL;
+static HBRUSH g_hDarkMainSurf = NULL;
 
 typedef struct _FlushThreadParam
 {
@@ -172,6 +174,7 @@ static void ApplyUpdatedSettings(HWND hwnd)
         Settings_ApplyLanguage(hwnd);
     }
     ApplyAlwaysOnTop(hwnd);
+    UI_ApplyTheme(hwnd, g_cfg.darkMode);
     ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
     ResetAutoCleanTimer(hwnd);
     if (GetMemorySnapshot(&snap))
@@ -285,6 +288,7 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         UI_CreateControls(hwnd, ((LPCREATESTRUCTW)lParam)->hInstance, &g_cfg, g_isElevated);
         UI_ApplyLanguage(hwnd);
         Settings_ApplyLanguage(hwnd);
+        UI_ApplyTheme(hwnd, g_cfg.darkMode);
         ApplyAlwaysOnTop(hwnd);
         ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
 
@@ -382,6 +386,28 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
     case WM_APP_UPDATE_ERR:
         MessageBoxW(hwnd, I18N_Get(STR_UPDATE_ERROR), I18N_Get(STR_UPDATE_TITLE), MB_OK | MB_ICONWARNING);
         return 0;
+
+    case WM_ERASEBKGND:
+        if (g_cfg.darkMode)
+        {
+            RECT rc;
+            if (!g_hDarkMainBg) g_hDarkMainBg = CreateSolidBrush(RGB(32, 34, 37));
+            GetClientRect(hwnd, &rc);
+            FillRect((HDC)wParam, &rc, g_hDarkMainBg);
+            return 1;
+        }
+        break;
+
+    case WM_CTLCOLORLISTBOX:
+        if (g_cfg.darkMode)
+        {
+            HDC hdc = (HDC)wParam;
+            if (!g_hDarkMainSurf) g_hDarkMainSurf = CreateSolidBrush(RGB(40, 43, 48));
+            SetBkColor(hdc, RGB(40, 43, 48));
+            SetTextColor(hdc, RGB(224, 227, 231));
+            return (LRESULT)g_hDarkMainSurf;
+        }
+        break;
 
     case WM_SIZE:
         if (wParam == SIZE_MINIMIZED)

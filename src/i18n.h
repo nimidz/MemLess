@@ -138,6 +138,10 @@ typedef enum _I18nKey {
     STR_UNINST_CONFIRM,
     STR_UNINST_DONE,
 
+    STR_LBL_THEME,
+    STR_THEME_LIGHT,
+    STR_THEME_DARK,
+
     STR_KEY_COUNT
 } I18nKey;
 

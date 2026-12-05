@@ -30,6 +30,7 @@ typedef struct _AppConfig {
     BOOL  pauseOnFullscreen;
     BOOL  checkUpdates;
     ULONGLONG lastUpdateCheckSec;
+    BOOL  darkMode;
 
     BOOL  hotkeyEnabled;
     DWORD hotkeyCode; /* LOBYTE: virtual key, HIBYTE: HOTKEYF_* */

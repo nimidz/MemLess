@@ -60,7 +60,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Check for updates", L"You are using the latest version.", L"Could not check for updates.", L"This wizard will install MemLess v1.0.0 on your computer.\r\n\r\nChoose your preferred language and destination folder below, then click Install.", L"Installation Complete", L"MemLess has been installed on your computer.",
         L"Thank you for downloading and installing MemLess!\r\n\r\nMemLess is ready to keep your Windows memory fast and clean.", L"Open MemLess", L"Auto-start MemLess after booting", L"Finish", L"Installing MemLess", L"Please wait while MemLess is being installed.",
         L"Stopping running MemLess instances...", L"Extracting program files...", L"Configuring settings & uninstaller...", L"Finalizing installation...", L"Uninstall MemLess", L"Uninstall MemLess from your computer?",
-        L"MemLess has been uninstalled."
+        L"MemLess has been uninstalled.", L"Theme:", L"Light", L"Dark"
     },
     /* 1: Arabic */
     {
@@ -83,7 +83,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"التحقق من التحديثات", L"أنت تستخدم أحدث إصدار.", L"تعذر التحقق من التحديثات.", L"سيقوم هذا المعالج بتثبيت MemLess v1.0.0 على جهازك.\r\n\r\nاختر اللغة ومجلد التثبيت ثم انقر على تثبيت.", L"اكتمل التثبيت", L"تم تثبيت MemLess على جهازك.",
         L"شكراً لتحميل وتثبيت MemLess!\r\n\r\nالبرنامج جاهز للحفاظ على سرعة ونظافة ذاكرة ويندوز.", L"فتح MemLess", L"تشغيل MemLess تلقائياً عند بدء النظام", L"إنهاء", L"تثبيت MemLess", L"يرجى الانتظار أثناء تثبيت MemLess.",
         L"إيقاف نسخ MemLess قيد التشغيل...", L"استخراج ملفات البرنامج...", L"تهيئة الإعدادات وإلغاء التثبيت...", L"إنهاء التثبيت...", L"إزالة تثبيت MemLess", L"هل تريد إزالة تثبيت MemLess من جهازك؟",
-        L"تمت إزالة تثبيت MemLess."
+        L"تمت إزالة تثبيت MemLess.", L"السمة:", L"فاتح", L"داكن"
     },
     /* 2: Bulgarian */
     {
@@ -106,7 +106,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Провери за обновления", L"Използвате най-новата версия.", L"Неуспешна проверка за обновления.", L"Този помощник ще инсталира MemLess v1.0.0.\r\n\r\nИзберете език и папка, след което натиснете Инсталирай.", L"Инсталацията завърши", L"MemLess беше инсталиран успешно.",
         L"Благодарим ви, че изтеглихте и инсталирахте MemLess!\r\n\r\nMemLess е готов да поддържа паметта ви бърза и чиста.", L"Отвори MemLess", L"Автоматично стартиране с Windows", L"Готово", L"Инсталиране на MemLess", L"Моля, изчакайте докато MemLess се инсталира.",
         L"Спиране на работещи процеси MemLess...", L"Извличане на файловете...", L"Конфигуриране на настройките...", L"Завършване на инсталацията...", L"Деинсталиране на MemLess", L"Да се деинсталира ли MemLess от компютъра?",
-        L"MemLess беше деинсталиран."
+        L"MemLess беше деинсталиран.", L"Тема:", L"Светла", L"Тъмна"
     },
     /* 3: Catalan */
     {
@@ -129,7 +129,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Cerca actualitzacions", L"Teniu la darrera versió.", L"No s'han pogut cercar actualitzacions.", L"Aquest assistent instal·larà MemLess v1.0.0.\r\n\r\nTrieu l'idioma i la carpeta de destí i feu clic a Instal·la.", L"Instal·lació completada", L"MemLess s'ha instal·lat al vostre equip.",
         L"Gràcies per descarregar i instal·lar MemLess!\r\n\r\nMemLess ja està llest per optimitzar la memòria.", L"Obre MemLess", L"Inicia automàticament en arrencar", L"Finalitza", L"Instal·lant MemLess", L"Espereu mentre s'instal·la MemLess.",
         L"Aturant instàncies en execució...", L"Extraient els fitxers...", L"Configurant opcions i desinstal·lador...", L"Finalitzant la instal·lació...", L"Desinstal·la MemLess", L"Voleu desinstal·lar MemLess de l'equip?",
-        L"MemLess s'ha desinstal·lat."
+        L"MemLess s'ha desinstal·lat.", L"Tema:", L"Clar", L"Fosc"
     },
     /* 4: Chinese (Simplified) */
     {
@@ -152,7 +152,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"检查更新", L"当前已是最新版本。", L"无法检查更新。", L"本向导将在您的计算机上安装 MemLess v1.0.0。\r\n\r\n请选择语言和目标文件夹，然后点击安装。", L"安装完成", L"MemLess 已安装到您的计算机。",
         L"感谢您下载并安装 MemLess！\r\n\r\nMemLess 已准备就绪，让您的 Windows 内存保持快速与整洁。", L"打开 MemLess", L"开机后自动启动 MemLess", L"完成", L"正在安装 MemLess", L"请稍候，正在安装 MemLess。",
         L"正在结束运行中的 MemLess 进程...", L"正在解压程序文件...", L"正在配置设置与卸载程序...", L"正在完成安装...", L"卸载 MemLess", L"确定要从计算机卸载 MemLess 吗？",
-        L"MemLess 已成功卸载。"
+        L"MemLess 已成功卸载。", L"主题:", L"浅色", L"深色"
     },
     /* 5: Chinese (Traditional) */
     {
@@ -175,7 +175,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"檢查更新", L"目前已是最新版本。", L"無法檢查更新。", L"此精靈將在您的電腦上安裝 MemLess v1.0.0。\r\n\r\n請選擇語言與目標資料夾，然後按一下安裝。", L"安裝完成", L"MemLess 已安裝至您的電腦。",
         L"感謝您下載並安裝 MemLess！\r\n\r\nMemLess 已準備就緒，讓您的 Windows 記憶體保持流暢。", L"開啟 MemLess", L"開機後自動啟動 MemLess", L"完成", L"正在安裝 MemLess", L"請稍候，正在安裝 MemLess。",
         L"正在結束執行中的 MemLess 處理程序...", L"正在解壓縮程式檔案...", L"正在設定偏好與解除安裝程式...", L"正在完成安裝...", L"解除安裝 MemLess", L"確定要從電腦解除安裝 MemLess 嗎？",
-        L"MemLess 已成功解除安裝。"
+        L"MemLess 已成功解除安裝。", L"主題:", L"淺色", L"深色"
     },
     /* 6: Czech */
     {
@@ -198,7 +198,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Zkontrolovat aktualizace", L"Používáte nejnovější verzi.", L"Nepodařilo se zkontrolovat aktualizace.", L"Tento průvodce nainstaluje MemLess v1.0.0.\r\n\r\nZvolte jazyk a cílovou složku a klikněte na Instalovat.", L"Instalace dokončena", L"MemLess byl úspěšně nainstalován.",
         L"Děkujeme za stažení a instalaci MemLess!\r\n\r\nMemLess je připraven udržovat vaši paměť čistou.", L"Otevřít MemLess", L"Automaticky spustit po startu", L"Dokončit", L"Instalace MemLess", L"Počkejte prosím, MemLess se instaluje.",
         L"Ukončování běžících procesů MemLess...", L"Rozbalování souborů programu...", L"Konfigurace nastavení a odinstalace...", L"Dokončování instalace...", L"Odinstalovat MemLess", L"Odinstalovat MemLess z počítače?",
-        L"MemLess byl odinstalován."
+        L"MemLess byl odinstalován.", L"Motiv:", L"Světlý", L"Tmavý"
     },
     /* 7: Dutch */
     {
@@ -221,7 +221,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Controleren op updates", L"U gebruikt de nieuwste versie.", L"Kan niet controleren op updates.", L"Deze wizard installeert MemLess v1.0.0.\r\n\r\nKies uw taal en doelmap en klik op Installeren.", L"Installatie voltooid", L"MemLess is op uw computer geïnstalleerd.",
         L"Bedankt voor het downloaden en installeren van MemLess!\r\n\r\nMemLess is klaar om uw Windows-geheugen snel en schoon te houden.", L"MemLess openen", L"Automatisch starten na opstarten", L"Voltooien", L"MemLess installeren", L"Een moment geduld terwijl MemLess wordt geïnstalleerd.",
         L"Actieve MemLess-processen stoppen...", L"Programmabestanden uitpakken...", L"Instellingen en uninstaller configureren...", L"Installatie voltooien...", L"MemLess verwijderen", L"MemLess van uw computer verwijderen?",
-        L"MemLess is verwijderd."
+        L"MemLess is verwijderd.", L"Thema:", L"Licht", L"Donker"
     },
     /* 8: French */
     {
@@ -244,7 +244,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Vérifier les mises à jour", L"Vous utilisez la dernière version.", L"Impossible de vérifier les mises à jour.", L"Cet assistant va installer MemLess v1.0.0.\r\n\r\nChoisissez la langue et le dossier, puis cliquez sur Installer.", L"Installation terminée", L"MemLess a été installé sur votre ordinateur.",
         L"Merci d'avoir téléchargé et installé MemLess !\r\n\r\nMemLess est prêt à garder votre mémoire Windows rapide et propre.", L"Ouvrir MemLess", L"Démarrer automatiquement au démarrage", L"Terminer", L"Installation de MemLess", L"Veuillez patienter pendant l'installation de MemLess.",
         L"Arrêt des instances MemLess actives...", L"Extraction des fichiers du programme...", L"Configuration des paramètres...", L"Finalisation de l'installation...", L"Désinstaller MemLess", L"Désinstaller MemLess de votre ordinateur ?",
-        L"MemLess a été désinstallé."
+        L"MemLess a été désinstallé.", L"Thème :", L"Clair", L"Sombre"
     },
     /* 9: German */
     {
@@ -267,7 +267,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Nach Updates suchen", L"Sie verwenden die neueste Version.", L"Update-Prüfung fehlgeschlagen.", L"Dieser Assistent installiert MemLess v1.0.0.\r\n\r\nWählen Sie Sprache und Zielordner und klicken Sie auf Installieren.", L"Installation abgeschlossen", L"MemLess wurde auf Ihrem PC installiert.",
         L"Vielen Dank für das Herunterladen und Installieren von MemLess!\r\n\r\nMemLess hält Ihren Windows-Speicher jetzt schnell und sauber.", L"MemLess öffnen", L"Nach dem Systemstart automatisch starten", L"Fertigstellen", L"MemLess wird installiert", L"Bitte warten Sie, während MemLess installiert wird.",
         L"Laufende MemLess-Instanzen beenden...", L"Programmdateien werden entpackt...", L"Einstellungen & Deinstallation einrichten...", L"Installation wird abgeschlossen...", L"MemLess deinstallieren", L"MemLess wirklich von Ihrem PC deinstallieren?",
-        L"MemLess wurde deinstalliert."
+        L"MemLess wurde deinstalliert.", L"Design:", L"Hell", L"Dunkel"
     },
     /* 10: Hebrew */
     {
@@ -290,7 +290,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"בדוק עדכונים", L"אתה משתמש בגרסה העדכנית.", L"בדיקת העדכונים נכשלה.", L"אשף זה יתקין את MemLess v1.0.0.\r\n\r\nבחר שפה ותיקיית יעד ולחץ על התקן.", L"ההתקנה הושלמה", L"MemLess הותקן בהצלחה במחשב שלך.",
         L"תודה שהורדת והתקנת את MemLess!\r\n\r\nMemLess מוכן לשמור על הזיכרון שלך מהיר ונקי.", L"פתח את MemLess", L"הפעל אוטומטית בהפעלת המערכת", L"סיום", L"מתקין את MemLess", L"המתן בזמן ש-MemLess מותקן.",
         L"עוצר תהליכי MemLess פעילים...", L"מחלץ קבצי תוכנית...", L"מגדיר תצורה ומסיר התקנה...", L"מסיים התקנה...", L"הסרת התקנה של MemLess", L"להסיר את MemLess מהמחשב שלך?",
-        L"MemLess הוסר בהצלחה."
+        L"MemLess הוסר בהצלחה.", L"ערכת נושא:", L"בהיר", L"כהה"
     },
     /* 11: Hungarian */
     {
@@ -313,7 +313,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Frissítések keresése", L"A legújabb verziót használja.", L"Nem sikerült frissítést keresni.", L"Ez a varázsló telepíti a MemLess v1.0.0 programot.\r\n\r\nVálasszon nyelvet és mappát, majd kattintson a Telepítésre.", L"Telepítés kész", L"A MemLess sikeresen telepítve lett.",
         L"Köszönjük, hogy letöltötte és telepítette a MemLess-t!\r\n\r\nA program készen áll a memória optimalizálására.", L"MemLess megnyitása", L"Automatikus indítás rendszerindításkor", L"Befejezés", L"MemLess telepítése", L"Kis türelmet, a MemLess telepítése folyamatban van.",
         L"Futó MemLess példányok leállítása...", L"Programfájlok kibontása...", L"Beállítások és eltávolító mentése...", L"Telepítés befejezése...", L"MemLess eltávolítása", L"Eltávolítja a MemLess-t a számítógépről?",
-        L"A MemLess el lett távolítva."
+        L"A MemLess el lett távolítva.", L"Téma:", L"Világos", L"Sötét"
     },
     /* 12: Indonesian */
     {
@@ -336,7 +336,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Periksa pembaruan", L"Anda sudah menggunakan versi terbaru.", L"Gagal memeriksa pembaruan.", L"Wizard ini akan memasang MemLess v1.0.0 di komputer Anda.\r\n\r\nPilih bahasa dan folder tujuan di bawah ini, lalu klik Pasang.", L"Pemasangan Selesai", L"MemLess telah terpasang di komputer Anda.",
         L"Terima kasih telah mengunduh dan memasang MemLess!\r\n\r\nMemLess siap menjaga memori Windows Anda tetap ringan, cepat, dan optimal.", L"Buka MemLess", L"Jalankan otomatis setelah booting", L"Selesai", L"Memasang MemLess", L"Harap tunggu sementara MemLess sedang dipasang.",
         L"Menghentikan MemLess yang sedang berjalan...", L"Mengekstrak file program...", L"Mengonfigurasi setelan & uninstaller...", L"Menyelesaikan pemasangan...", L"Copot MemLess", L"Hapus MemLess dari komputer Anda?",
-        L"MemLess berhasil dihapus."
+        L"MemLess berhasil dihapus.", L"Tema:", L"Terang", L"Gelap"
     },
     /* 13: Italian */
     {
@@ -359,7 +359,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Controlla aggiornamenti", L"Stai usando la versione più recente.", L"Impossibile verificare gli aggiornamenti.", L"Questa procedura installerà MemLess v1.0.0.\r\n\r\nScegli la lingua e la cartella di destinazione, poi clicca Installa.", L"Installazione completata", L"MemLess è stato installato sul computer.",
         L"Grazie per aver scaricato e installato MemLess!\r\n\r\nMemLess è pronto per mantenere la memoria veloce e pulita.", L"Apri MemLess", L"Avvia automaticamente all'avvio", L"Fine", L"Installazione di MemLess", L"Attendere mentre MemLess viene installato.",
         L"Arresto delle istanze MemLess attive...", L"Estrazione dei file del programma...", L"Configurazione impostazioni...", L"Completamento installazione...", L"Disinstalla MemLess", L"Disinstallare MemLess dal computer?",
-        L"MemLess è stato disinstallato."
+        L"MemLess è stato disinstallato.", L"Tema:", L"Chiaro", L"Scuro"
     },
     /* 14: Japanese */
     {
@@ -382,7 +382,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"更新を確認", L"最新バージョンを使用しています。", L"更新の確認に失敗しました。", L"このウィザードは MemLess v1.0.0 をインストールします。\r\n\r\n言語とインストール先を選択して「インストール」をクリックしてください。", L"インストール完了", L"MemLess のインストールが完了しました。",
         L"MemLess をダウンロードしていただきありがとうございます！\r\n\r\nWindows のメモリを快適に保つ準備が整いました。", L"MemLess を開く", L"起動時に自動で開始する", L"完了", L"MemLess をインストール中", L"MemLess のインストールが完了するまでお待ちください。",
         L"実行中の MemLess を終了しています...", L"プログラムファイルを展開しています...", L"設定とアンインストーラーを登録中...", L"インストールを完了しています...", L"MemLess のアンインストール", L"MemLess をコンピューターからアンインストールしますか？",
-        L"MemLess をアンインストールしました。"
+        L"MemLess をアンインストールしました。", L"テーマ:", L"ライト", L"ダーク"
     },
     /* 15: Kazakh */
     {
@@ -405,7 +405,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Жаңартуды тексеру", L"Сізде соңғы нұсқа орнатылған.", L"Жаңартуды тексеру сәтсіз.", L"Бұл шебер MemLess v1.0.0 бағдарламасын орнатады.\r\n\r\nТілді және қалтаны таңдап, Орнату түймесін басыңыз.", L"Орнату аяқталды", L"MemLess компьютеріңізге орнатылды.",
         L"MemLess бағдарламасын жүктеп, орнатқаныңыз үшін рахмет!\r\n\r\nБағдарлама жадты таза ұстауға дайын.", L"MemLess ашу", L"Жүйе қосылғанда автоматты іске қосу", L"Дайын", L"MemLess орнатылуда", L"MemLess орнатылғанша күте тұрыңыз.",
         L"Іске қосылған MemLess процестерін тоқтату...", L"Бағдарлама файлдарын шығару...", L"Баптауларды конфигурациялау...", L"Орнатуды аяқтау...", L"MemLess жою", L"MemLess бағдарламасын компьютерден жою керек пе?",
-        L"MemLess жойылды."
+        L"MemLess жойылды.", L"Тақырып:", L"Ашық", L"Қараңғы"
     },
     /* 16: Korean */
     {
@@ -428,7 +428,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"업데이트 확인", L"최신 버전을 사용 중입니다.", L"업데이트를 확인할 수 없습니다.", L"이 마법사는 MemLess v1.0.0을 설치합니다.\r\n\r\n언어와 설치 폴더를 선택한 후 설치를 클릭하세요.", L"설치 완료", L"MemLess가 컴퓨터에 설치되었습니다.",
         L"MemLess를 다운로드하고 설치해 주셔서 감사합니다!\r\n\r\nWindows 메모리를 빠르고 깔끔하게 유지할 준비가 되었습니다.", L"MemLess 열기", L"부팅 후 자동 시작", L"마침", L"MemLess 설치 중", L"MemLess가 설치되는 동안 잠시 기다려 주세요.",
         L"실행 중인 MemLess 프로세스 종료 중...", L"프로그램 파일 압축 해제 중...", L"설정 및 제거 프로그램 구성 중...", L"설치 마무리 중...", L"MemLess 제거", L"컴퓨터에서 MemLess를 제거하시겠습니까?",
-        L"MemLess가 제거되었습니다."
+        L"MemLess가 제거되었습니다.", L"테마:", L"라이트", L"다크"
     },
     /* 17: Persian */
     {
@@ -451,7 +451,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"بررسی به‌روزرسانی", L"شما از آخرین نسخه استفاده می‌کنید.", L"بررسی به‌روزرسانی ناموفق بود.", L"این راهنما MemLess v1.0.0 را نصب می‌کند.\r\n\r\nزبان و پوشه مقصد را انتخاب کرده و نصب را بزنید.", L"نصب کامل شد", L"MemLess روی رایانه شما نصب شد.",
         L"از دانلود و نصب MemLess سپاسگزاریم!\r\n\r\nبرنامه آماده بهینه‌سازی حافظه ویندوز شماست.", L"باز کردن MemLess", L"اجرای خودکار پس از بالا آمدن سیستم", L"پایان", L"در حال نصب MemLess", L"لطفاً تا پایان نصب MemLess صبر کنید.",
         L"متوقف کردن پردازش‌های فعال MemLess...", L"استخراج فایل‌های برنامه...", L"پیکربندی تنظیمات و حذف‌کننده...", L"پایان نصب...", L"حذف MemLess", L"آیا MemLess از رایانه شما حذف شود؟",
-        L"MemLess حذف شد."
+        L"MemLess حذف شد.", L"پوسته:", L"روشن", L"تیره"
     },
     /* 18: Polish */
     {
@@ -474,7 +474,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Sprawdź aktualizacje", L"Używasz najnowszej wersji.", L"Nie można sprawdzić aktualizacji.", L"Kreator zainstaluje MemLess v1.0.0.\r\n\r\nWybierz język oraz folder docelowy i kliknij Instaluj.", L"Instalacja zakończona", L"MemLess został zainstalowany.",
         L"Dziękujemy za pobranie i zainstalowanie MemLess!\r\n\r\nProgram jest gotowy do utrzymywania czystej pamięci.", L"Otwórz MemLess", L"Uruchamiaj automatycznie po starcie", L"Zakończ", L"Instalowanie MemLess", L"Proszę czekać, trwa instalacja MemLess.",
         L"Zatrzymywanie działających procesów...", L"Wypakowywanie plików programu...", L"Konfigurowanie ustawień...", L"Kończenie instalacji...", L"Odinstaluj MemLess", L"Odinstalować MemLess z komputera?",
-        L"MemLess został odinstalowany."
+        L"MemLess został odinstalowany.", L"Motyw:", L"Jasny", L"Ciemny"
     },
     /* 19: Portuguese (Brazil) */
     {
@@ -497,7 +497,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Verificar atualizações", L"Você já está na versão mais recente.", L"Não foi possível verificar atualizações.", L"Este assistente instalará o MemLess v1.0.0.\r\n\r\nEscolha o idioma e a pasta de destino e clique em Instalar.", L"Instalação Concluída", L"O MemLess foi instalado no seu computador.",
         L"Obrigado por baixar e instalar o MemLess!\r\n\r\nO MemLess está pronto para manter sua memória rápida e limpa.", L"Abrir MemLess", L"Iniciar automaticamente após ligar", L"Concluir", L"Instalando o MemLess", L"Aguarde enquanto o MemLess é instalado.",
         L"Encerrando instâncias em execução...", L"Extraindo arquivos do programa...", L"Configurando opções e desinstalador...", L"Finalizando instalação...", L"Desinstalar o MemLess", L"Desinstalar o MemLess do seu computador?",
-        L"O MemLess foi desinstalado."
+        L"O MemLess foi desinstalado.", L"Tema:", L"Claro", L"Escuro"
     },
     /* 20: Portuguese */
     {
@@ -520,7 +520,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Procurar atualizações", L"Já tem a versão mais recente.", L"Não foi possível procurar atualizações.", L"Este assistente irá instalar o MemLess v1.0.0.\r\n\r\nEscolha o idioma e a pasta e clique em Instalar.", L"Instalação Concluída", L"O MemLess foi instalado no seu computador.",
         L"Obrigado por transferir e instalar o MemLess!\r\n\r\nO MemLess está pronto para manter a memória rápida e limpa.", L"Abrir MemLess", L"Iniciar automaticamente após o arranque", L"Concluir", L"A instalar o MemLess", L"Aguarde enquanto o MemLess é instalado.",
         L"A terminar instâncias em execução...", L"A extrair ficheiros do programa...", L"A configurar definições...", L"A concluir instalação...", L"Desinstalar o MemLess", L"Desinstalar o MemLess do seu computador?",
-        L"O MemLess foi desinstalado."
+        L"O MemLess foi desinstalado.", L"Tema:", L"Claro", L"Escuro"
     },
     /* 21: Romanian */
     {
@@ -543,7 +543,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Caută actualizări", L"Folosiți cea mai recentă versiune.", L"Nu s-au putut verifica actualizările.", L"Acest expert va instala MemLess v1.0.0.\r\n\r\nAlegeți limba și dosarul destinație, apoi apăsați Instalare.", L"Instalare finalizată", L"MemLess a fost instalat pe computer.",
         L"Vă mulțumim că ați descărcat și instalat MemLess!\r\n\r\nMemLess este gata să mențină memoria rapidă și curată.", L"Deschide MemLess", L"Pornire automată după boot", L"Finalizare", L"Instalare MemLess", L"Vă rugăm așteptați instalarea MemLess.",
         L"Oprire instanțe MemLess active...", L"Extragere fișiere program...", L"Configurare setări și dezinstalare...", L"Finalizare instalare...", L"Dezinstalare MemLess", L"Dezinstalați MemLess de pe computer?",
-        L"MemLess a fost dezinstalat."
+        L"MemLess a fost dezinstalat.", L"Temă:", L"Luminos", L"Întunecat"
     },
     /* 22: Russian */
     {
@@ -566,7 +566,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Проверить обновления", L"У вас установлена последняя версия.", L"Не удалось проверить обновления.", L"Мастер установит MemLess v1.0.0 на ваш компьютер.\r\n\r\nВыберите язык и папку установки, затем нажмите Установить.", L"Установка завершена", L"MemLess успешно установлен.",
         L"Спасибо за скачивание и установку MemLess!\r\n\r\nПрограмма готова поддерживать вашу память быстрой и чистой.", L"Открыть MemLess", L"Автозапуск после загрузки Windows", L"Готово", L"Установка MemLess", L"Пожалуйста, подождите, идет установка MemLess.",
         L"Остановка запущенных процессов MemLess...", L"Распаковка файлов программы...", L"Настройка параметров и удаления...", L"Завершение установки...", L"Удаление MemLess", L"Удалить MemLess с вашего компьютера?",
-        L"MemLess удалён."
+        L"MemLess удалён.", L"Тема:", L"Светлая", L"Тёмная"
     },
     /* 23: Serbian (Cyrillic) */
     {
@@ -589,7 +589,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Провери ажурирања", L"Користите најновију верзију.", L"Провера ажурирања није успела.", L"Овај чаробњак ће инсталирати MemLess v1.0.0.\r\n\r\nИзаберите језик и фасциклу, затим кликните Инсталирај.", L"Инсталација завршена", L"MemLess је успешно инсталиран.",
         L"Хвала што сте преузели и инсталирали MemLess!\r\n\r\nMemLess је спреман да одржава вашу меморију брзом.", L"Отвори MemLess", L"Аутоматско покретање по укључивању", L"Заврши", L"Инсталирање MemLess-а", L"Сачекајте док се MemLess инсталира.",
         L"Заустављање покренутих процеса...", L"Распакивање фајлова програма...", L"Подешавање и регистрација...", L"Завршавање инсталације...", L"Деинсталација MemLess-а", L"Уклонити MemLess са рачунара?",
-        L"MemLess је уклоњен."
+        L"MemLess је уклоњен.", L"Тема:", L"Светла", L"Тамна"
     },
     /* 24: Serbian (Latin) */
     {
@@ -612,7 +612,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Proveri ažuriranja", L"Koristite najnoviju verziju.", L"Provera ažuriranja nije uspela.", L"Ovaj čarobnjak će instalirati MemLess v1.0.0.\r\n\r\nIzaberite jezik i fasciklu, zatim kliknite Instaliraj.", L"Instalacija završena", L"MemLess je uspešno instaliran.",
         L"Hvala što ste preuzeli i instalirali MemLess!\r\n\r\nMemLess je spreman da održava vašu memoriju brzom.", L"Otvori MemLess", L"Automatsko pokretanje po uključivanju", L"Završi", L"Instaliranje MemLess-a", L"Sačekajte dok se MemLess instalira.",
         L"Zaustavljanje pokrenutih procesa...", L"Raspakivanje fajlova programa...", L"Podešavanje i registracija...", L"Završavanje instalacije...", L"Deinstalacija MemLess-a", L"Ukloniti MemLess sa računara?",
-        L"MemLess je uklonjen."
+        L"MemLess je uklonjen.", L"Tema:", L"Svetla", L"Tamna"
     },
     /* 25: Slovak */
     {
@@ -635,7 +635,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Skontrolovať aktualizácie", L"Používate najnovšiu verziu.", L"Nepodarilo sa skontrolovať aktualizácie.", L"Tento sprievodca nainštaluje MemLess v1.0.0.\r\n\r\nVyberte jazyk a priečinok a kliknite na Inštalovať.", L"Inštalácia dokončená", L"MemLess bol úspešne nainštalovaný.",
         L"Ďakujeme za stiahnutie a inštaláciu MemLess!\r\n\r\nMemLess je pripravený udržiavať vašu pamäť čistú.", L"Otvoriť MemLess", L"Automaticky spustiť po štarte", L"Dokončiť", L"Inštalácia MemLess", L"Počkajte prosím, MemLess sa inštaluje.",
         L"Ukončovanie bežiacich procesov MemLess...", L"Rozbaľovanie súborov programu...", L"Konfigurácia nastavení...", L"Dokončovanie inštalácie...", L"Odinštalovať MemLess", L"Odinštalovať MemLess z počítača?",
-        L"MemLess bol odinštalovaný."
+        L"MemLess bol odinštalovaný.", L"Motív:", L"Svetlý", L"Tmavý"
     },
     /* 26: Spanish */
     {
@@ -658,7 +658,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Buscar actualizaciones", L"Ya tienes la última versión.", L"No se pudieron buscar actualizaciones.", L"Este asistente instalará MemLess v1.0.0.\r\n\r\nElige idioma y carpeta de destino y pulsa Instalar.", L"Instalación completada", L"MemLess se ha instalado en tu equipo.",
         L"¡Gracias por descargar e instalar MemLess!\r\n\r\nMemLess está listo para mantener tu memoria rápida y limpia.", L"Abrir MemLess", L"Iniciar automáticamente al arrancar", L"Finalizar", L"Instalando MemLess", L"Espere mientras se instala MemLess.",
         L"Deteniendo instancias en ejecución...", L"Extrayendo archivos del programa...", L"Configurando ajustes y desinstalador...", L"Finalizando instalación...", L"Desinstalar MemLess", L"¿Desinstalar MemLess de tu equipo?",
-        L"MemLess se ha desinstalado."
+        L"MemLess se ha desinstalado.", L"Tema:", L"Claro", L"Oscuro"
     },
     /* 27: Swedish */
     {
@@ -681,7 +681,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Sök efter uppdateringar", L"Du använder den senaste versionen.", L"Kunde inte söka efter uppdateringar.", L"Guiden installerar MemLess v1.0.0.\r\n\r\nVälj språk och målmapp nedan och klicka på Installera.", L"Installationen slutförd", L"MemLess har installerats på din dator.",
         L"Tack för att du laddade ner och installerade MemLess!\r\n\r\nMemLess är redo att hålla ditt minne snabbt och rent.", L"Öppna MemLess", L"Starta automatiskt efter omstart", L"Slutför", L"Installerar MemLess", L"Vänta medan MemLess installeras.",
         L"Stoppar körande MemLess-processer...", L"Packar upp programfiler...", L"Konfigurerar inställningar...", L"Slutför installationen...", L"Avinstallera MemLess", L"Avinstallera MemLess från datorn?",
-        L"MemLess har avinstallerats."
+        L"MemLess har avinstallerats.", L"Tema:", L"Ljust", L"Mörkt"
     },
     /* 28: Turkish */
     {
@@ -704,7 +704,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Güncellemeleri denetle", L"En güncel sürümü kullanıyorsunuz.", L"Güncellemeler denetlenemedi.", L"Bu sihirbaz MemLess v1.0.0'ı yükleyecektir.\r\n\r\nDil ve hedef klasörü seçip Kur'a tıklayın.", L"Kurulum Tamamlandı", L"MemLess bilgisayarınıza kuruldu.",
         L"MemLess'i indirip kurduğunuz için teşekkür ederiz!\r\n\r\nMemLess belleğinizi hızlı ve temiz tutmaya hazır.", L"MemLess'i Aç", L"Açılıştan sonra otomatik başlat", L"Bitir", L"MemLess Kuruluyor", L"Lütfen MemLess kurulurken bekleyin.",
         L"Çalışan MemLess işlemleri durduruluyor...", L"Program dosyaları çıkarılıyor...", L"Ayarlar ve kaldırıcı yapılandırılıyor...", L"Kurulum tamamlanıyor...", L"MemLess Kaldır", L"MemLess bilgisayarınızdan kaldırılsın mı?",
-        L"MemLess kaldırıldı."
+        L"MemLess kaldırıldı.", L"Tema:", L"Açık", L"Koyu"
     },
     /* 29: Ukrainian */
     {
@@ -727,7 +727,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Перевірити оновлення", L"Ви використовуєте останню версію.", L"Не вдалося перевірити оновлення.", L"Цей майстер встановить MemLess v1.0.0.\r\n\r\nВиберіть мову та папку, потім натисніть Встановити.", L"Встановлення завершено", L"MemLess успішно встановлено.",
         L"Дякуємо за завантаження та встановлення MemLess!\r\n\r\nПрограма готова підтримувати вашу пам'ять швидкою.", L"Відкрити MemLess", L"Автозапуск після завантаження", L"Готово", L"Встановлення MemLess", L"Зачекайте, триває встановлення MemLess.",
         L"Зупинка запущених процесів MemLess...", L"Розпакування файлів програми...", L"Налаштування параметрів...", L"Завершення встановлення...", L"Видалення MemLess", L"Видалити MemLess з комп'ютера?",
-        L"MemLess видалено."
+        L"MemLess видалено.", L"Тема:", L"Світла", L"Темна"
     },
     /* 30: Vietnamese */
     {
@@ -750,7 +750,7 @@ static const LPCWSTR kTranslations[I18N_LANG_COUNT][STR_KEY_COUNT] = {
         L"Kiểm tra cập nhật", L"Bạn đang dùng phiên bản mới nhất.", L"Không thể kiểm tra cập nhật.", L"Trình hướng dẫn này sẽ cài đặt MemLess v1.0.0.\r\n\r\nChọn ngôn ngữ và thư mục đích bên dưới rồi nhấn Cài đặt.", L"Cài đặt hoàn tất", L"MemLess đã được cài đặt trên máy tính của bạn.",
         L"Cảm ơn bạn đã tải và cài đặt MemLess!\r\n\r\nMemLess đã sẵn sàng giữ cho bộ nhớ Windows luôn nhanh và sạch.", L"Mở MemLess", L"Tự động khởi chạy sau khi bật máy", L"Hoàn tất", L"Đang cài đặt MemLess", L"Vui lòng đợi trong khi cài đặt MemLess.",
         L"Đang dừng các tiến trình MemLess đang chạy...", L"Đang giải nén tệp chương trình...", L"Đang cấu hình thiết lập & gỡ cài đặt...", L"Đang hoàn tất cài đặt...", L"Gỡ cài đặt MemLess", L"Gỡ cài đặt MemLess khỏi máy tính?",
-        L"Đã gỡ cài đặt MemLess."
+        L"Đã gỡ cài đặt MemLess.", L"Giao diện:", L"Sáng", L"Tối"
     }
 };
 
