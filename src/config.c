@@ -101,7 +101,8 @@ void ResetAppConfigDefaults(AppConfig *cfg)
     cfg->trayMiddleClick = TRAY_ACT_FLUSH;
     cfg->autoRefreshProcesses = TRUE;
     cfg->overviewExpanded = TRUE;
-    cfg->whitelist[0] = L'\0';
+    wcsncpy(cfg->whitelist, L"MemLess.exe", 511);
+    cfg->whitelist[511] = L'\0';
     wcsncpy(cfg->language, L"English", 47);
     cfg->language[47] = L'\0';
 }
@@ -166,7 +167,7 @@ void LoadAppConfig(AppConfig *cfg)
         GetPrivateProfileIntW(L"General", L"AutoRefreshProcesses", def.autoRefreshProcesses, ini) != 0;
     cfg->overviewExpanded = GetPrivateProfileIntW(L"General", L"OverviewExpanded", def.overviewExpanded, ini) != 0;
 
-    GetPrivateProfileStringW(L"Flush", L"Whitelist", L"", cfg->whitelist, 512, ini);
+    GetPrivateProfileStringW(L"Flush", L"Whitelist", def.whitelist, cfg->whitelist, 512, ini);
     GetPrivateProfileStringW(L"General", L"Language", def.language, cfg->language, 48, ini);
 }
 

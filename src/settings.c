@@ -690,9 +690,15 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
         return TRUE;
     }
 
+    if (id == IDC_SET_EDIT_WHITELIST && code == EN_CHANGE) {
+        GetDlgItemTextW(g_catPanels[0], IDC_SET_EDIT_WHITELIST, cfg->whitelist, 512);
+        SaveAppConfig(cfg);
+        return TRUE;
+    }
+
     if ((id == IDC_SET_EDIT_AUTOPCT || id == IDC_SET_EDIT_AUTOINT ||
          id == IDC_SET_EDIT_WARN || id == IDC_SET_EDIT_CRIT ||
-         id == IDC_SET_EDIT_WHITELIST || id == IDC_SET_HOTKEY_CTRL) && code == EN_CHANGE) {
+         id == IDC_SET_HOTKEY_CTRL) && code == EN_CHANGE) {
         ApplyRealtime(hwndParent, cfg);
         return TRUE;
     }
