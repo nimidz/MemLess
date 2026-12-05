@@ -10,6 +10,7 @@
 #include "ui.h"
 #include "i18n.h"
 #include "settings.h"
+#include "theme.h"
 #include "updater.h"
 
 #define WM_APP_FLUSH_DONE (WM_APP + 13)
@@ -22,8 +23,6 @@ static BOOL g_startHiddenFromTray = FALSE;
 static UINT g_wmTaskbarCreated = 0;
 static BOOL g_trayInitialized = FALSE;
 static volatile LONG g_flushBusy = 0;
-static HBRUSH g_hDarkMainBg = NULL;
-static HBRUSH g_hDarkMainSurf = NULL;
 
 typedef struct _FlushThreadParam
 {
@@ -163,6 +162,16 @@ static void ResetAutoCleanTimer(HWND hwnd)
     }
 }
 
+static void ApplyActiveTheme(HWND hwnd)
+{
+    BOOL dark = (g_cfg.themeMode == 1);
+    Theme_SetDark(dark);
+    Theme_ApplyTitleBar(hwnd, dark);
+    UI_ApplyTheme(hwnd, dark);
+    Theme_ApplyToWindowTree(hwnd);
+    RedrawWindow(hwnd, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
+}
+
 static void ApplyUpdatedSettings(HWND hwnd)
 {
     MemSnapshot snap;
@@ -173,8 +182,11 @@ static void ApplyUpdatedSettings(HWND hwnd)
         UI_ApplyLanguage(hwnd);
         Settings_ApplyLanguage(hwnd);
     }
+    if ((g_cfg.themeMode == 1) != Theme_IsDark())
+    {
+        ApplyActiveTheme(hwnd);
+    }
     ApplyAlwaysOnTop(hwnd);
-    UI_ApplyTheme(hwnd, g_cfg.darkMode);
     ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
     ResetAutoCleanTimer(hwnd);
     if (GetMemorySnapshot(&snap))
@@ -288,7 +300,7 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         UI_CreateControls(hwnd, ((LPCREATESTRUCTW)lParam)->hInstance, &g_cfg, g_isElevated);
         UI_ApplyLanguage(hwnd);
         Settings_ApplyLanguage(hwnd);
-        UI_ApplyTheme(hwnd, g_cfg.darkMode);
+        ApplyActiveTheme(hwnd);
         ApplyAlwaysOnTop(hwnd);
         ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
 
@@ -387,38 +399,6 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         MessageBoxW(hwnd, I18N_Get(STR_UPDATE_ERROR), I18N_Get(STR_UPDATE_TITLE), MB_OK | MB_ICONWARNING);
         return 0;
 
-    case WM_ERASEBKGND:
-        if (g_cfg.darkMode)
-        {
-            RECT rc;
-            if (!g_hDarkMainBg) g_hDarkMainBg = CreateSolidBrush(RGB(32, 34, 37));
-            GetClientRect(hwnd, &rc);
-            FillRect((HDC)wParam, &rc, g_hDarkMainBg);
-            return 1;
-        }
-        break;
-
-    case WM_CTLCOLORLISTBOX:
-        if (g_cfg.darkMode)
-        {
-            HDC hdc = (HDC)wParam;
-            if (!g_hDarkMainSurf) g_hDarkMainSurf = CreateSolidBrush(RGB(40, 43, 48));
-            SetBkColor(hdc, RGB(40, 43, 48));
-            SetTextColor(hdc, RGB(224, 227, 231));
-            return (LRESULT)g_hDarkMainSurf;
-        }
-        break;
-
-    case WM_MEASUREITEM:
-        if (UI_HandleMenuMeasureItem(hwnd, (LPMEASUREITEMSTRUCT)lParam))
-            return TRUE;
-        break;
-
-    case WM_DRAWITEM:
-        if (UI_HandleMenuDrawItem((LPDRAWITEMSTRUCT)lParam))
-            return TRUE;
-        break;
-
     case WM_SIZE:
         if (wParam == SIZE_MINIMIZED)
         {
@@ -483,18 +463,42 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         UI_SetView(0);
         return 0;
 
+    case WM_ERASEBKGND:
+        if (Theme_IsDark())
+        {
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            Theme_EnsureBrushes();
+            FillRect((HDC)wParam, &rc, g_themeBgBrush);
+            return 1;
+        }
+        break;
+
+    case WM_CTLCOLORSTATIC:
+    case WM_CTLCOLORBTN:
+    case WM_CTLCOLOREDIT:
+    case WM_CTLCOLORLISTBOX:
+    {
+        LRESULT res = Theme_HandleCtlColor(msg, (HDC)wParam);
+        if (res) return res;
+        break;
+    }
+
     case WM_NOTIFY: {
         LPNMHDR nm = (LPNMHDR)lParam;
         if (!nm)
             break;
 
+        if (nm->code == NM_CUSTOMDRAW && Theme_IsDark())
+        {
+            LRESULT btnRes = Theme_HandleButtonCustomDraw((LPNMCUSTOMDRAW)lParam);
+            if (btnRes != CDRF_DODEFAULT)
+                return btnRes;
+        }
+
         if (nm->idFrom == IDC_LIST_OVERVIEW && nm->code == NM_CUSTOMDRAW)
         {
             return UI_HandleOverviewCustomDraw((LPNMLVCUSTOMDRAW)lParam);
-        }
-        if (UI_IsOverviewHeader(nm->hwndFrom) && nm->code == NM_CUSTOMDRAW)
-        {
-            return UI_HandleHeaderCustomDraw(nm->hwndFrom, (LPNMCUSTOMDRAW)lParam);
         }
         if (nm->idFrom == IDC_BTN_FLUSH && nm->code == BCN_DROPDOWN)
         {
@@ -695,6 +699,7 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         ApplyGlobalHotkey(hwnd, FALSE, 0);
         DestroyTrayIcon(hwnd);
         UI_Cleanup();
+        Theme_Cleanup();
         PostQuitMessage(0);
         return 0;
     }

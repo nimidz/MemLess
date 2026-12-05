@@ -36,9 +36,4 @@ void Settings_SyncFromConfig(HWND hwndParent, const AppConfig *cfg);
  */
 void Settings_ApplyLanguage(HWND hwndParent);
 
-/**
- * Applies Light (FALSE) or Soft Dark (TRUE) theme to Settings panels and controls.
- */
-void Settings_ApplyTheme(BOOL dark);
-
 #endif /* SETTINGS_H */

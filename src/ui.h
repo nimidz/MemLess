@@ -47,20 +47,8 @@ void UI_Cleanup(void);
 void UI_ApplyLanguage(HWND hwnd);
 
 /**
- * Applies Light (FALSE) or Soft Dark (TRUE) theme to main window and controls.
+ * Applies Light (FALSE) or Soft Dark (TRUE) theme to main window controls.
  */
 void UI_ApplyTheme(HWND hwnd, BOOL dark);
-
-/**
- * Handles WM_MEASUREITEM / WM_DRAWITEM for dark-mode menu bar items.
- */
-BOOL UI_HandleMenuMeasureItem(HWND hwnd, LPMEASUREITEMSTRUCT mis);
-BOOL UI_HandleMenuDrawItem(LPDRAWITEMSTRUCT dis);
-
-/**
- * Custom-draw helpers for the main Monitor ListView header in dark mode.
- */
-BOOL UI_IsOverviewHeader(HWND hwndFrom);
-LRESULT UI_HandleHeaderCustomDraw(HWND hwndHdr, LPNMCUSTOMDRAW cd);
 
 #endif /* UI_H */

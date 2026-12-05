@@ -16,9 +16,6 @@ static HWND g_btnToggleOverview = NULL;
 static HWND g_listOverview = NULL;
 static HWND g_btnFlush = NULL;
 static BOOL g_overviewExpanded = TRUE;
-static BOOL g_darkMode = FALSE;
-static HBRUSH g_hDarkMenuBrush = NULL;
-static void ApplyMenuBarTheme(HWND hwnd, BOOL dark);
 
 static DWORD g_physPct = 0;
 static DWORD g_pagePct = 0;
@@ -26,6 +23,7 @@ static DWORD g_warnPct = 65;
 static DWORD g_critPct = 85;
 static COLORREF g_warnColor = RGB(202, 128, 12);
 static COLORREF g_critColor = RGB(192, 42, 42);
+static BOOL     g_uiDarkMode = FALSE;
 static WCHAR g_graphLabel[64] = L"RAM: 0%";
 
 /* Compact Task Manager-style RAM Graph state */
@@ -65,29 +63,29 @@ static LRESULT CALLBACK RamGraphWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
 
             if (curPct >= g_critPct)
             {
-                lineColor = g_darkMode ? RGB(220, 96, 96) : g_critColor;
-                fillColor = g_darkMode ? RGB(88, 44, 48)
-                                       : RGB((GetRValue(g_critColor) + 255 * 3) / 4, (GetGValue(g_critColor) + 255 * 3) / 4,
-                                             (GetBValue(g_critColor) + 255 * 3) / 4);
-                borderColor = g_darkMode ? RGB(150, 70, 74) : g_critColor;
+                lineColor = g_critColor;
+                fillColor = g_uiDarkMode
+                    ? RGB((GetRValue(g_critColor) + 42 * 2) / 3, (GetGValue(g_critColor) + 42 * 2) / 3, (GetBValue(g_critColor) + 42 * 2) / 3)
+                    : RGB((GetRValue(g_critColor) + 255 * 3) / 4, (GetGValue(g_critColor) + 255 * 3) / 4, (GetBValue(g_critColor) + 255 * 3) / 4);
+                borderColor = g_uiDarkMode ? RGB(140, 64, 64) : g_critColor;
             }
             else if (curPct >= g_warnPct)
             {
-                lineColor = g_darkMode ? RGB(220, 158, 66) : g_warnColor;
-                fillColor = g_darkMode ? RGB(84, 66, 38)
-                                       : RGB((GetRValue(g_warnColor) + 255 * 3) / 4, (GetGValue(g_warnColor) + 255 * 3) / 4,
-                                             (GetBValue(g_warnColor) + 255 * 3) / 4);
-                borderColor = g_darkMode ? RGB(148, 108, 52) : g_warnColor;
+                lineColor = g_warnColor;
+                fillColor = g_uiDarkMode
+                    ? RGB((GetRValue(g_warnColor) + 42 * 2) / 3, (GetGValue(g_warnColor) + 42 * 2) / 3, (GetBValue(g_warnColor) + 42 * 2) / 3)
+                    : RGB((GetRValue(g_warnColor) + 255 * 3) / 4, (GetGValue(g_warnColor) + 255 * 3) / 4, (GetBValue(g_warnColor) + 255 * 3) / 4);
+                borderColor = g_uiDarkMode ? RGB(145, 104, 42) : g_warnColor;
             }
             else
             {
-                lineColor   = g_darkMode ? RGB(96, 148, 204) : RGB(17, 125, 187);
-                fillColor   = g_darkMode ? RGB(54, 78, 106)  : RGB(217, 236, 249);
-                borderColor = g_darkMode ? RGB(68, 73, 80)   : RGB(130, 175, 208);
+                lineColor = g_uiDarkMode ? RGB(92, 160, 210) : RGB(17, 125, 187);
+                fillColor = g_uiDarkMode ? RGB(54, 72, 88) : RGB(217, 236, 249);
+                borderColor = g_uiDarkMode ? RGB(78, 78, 86) : RGB(130, 175, 208);
             }
-            gridColor = g_darkMode ? RGB(52, 56, 62) : RGB(230, 238, 246);
+            gridColor = g_uiDarkMode ? RGB(58, 58, 64) : RGB(230, 238, 246);
 
-            hBg = CreateSolidBrush(g_darkMode ? RGB(40, 43, 48) : RGB(252, 253, 255));
+            hBg = CreateSolidBrush(g_uiDarkMode ? RGB(42, 42, 46) : RGB(252, 253, 255));
             FillRect(hdcMem, &rc, hBg);
             DeleteObject(hBg);
 
@@ -147,7 +145,7 @@ static LRESULT CALLBACK RamGraphWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
             {
                 hOldFont = (HFONT)SelectObject(hdcMem, g_fontNormal);
                 SetBkMode(hdcMem, TRANSPARENT);
-                SetTextColor(hdcMem, g_darkMode ? RGB(224, 227, 231) : RGB(50, 60, 70));
+                SetTextColor(hdcMem, g_uiDarkMode ? RGB(232, 232, 236) : RGB(50, 60, 70));
                 rcTxt.left = 6;
                 rcTxt.top = 3;
                 rcTxt.right = w - 6;
@@ -348,7 +346,6 @@ void UI_ApplyLanguage(HWND hwnd)
         ModifyMenuW(hMenu, IDM_FILE_EXIT, MF_BYCOMMAND | MF_STRING, IDM_FILE_EXIT, I18N_Get(STR_MENU_EXIT));
         ModifyMenuW(hMenu, IDM_HELP_ABOUT, MF_BYCOMMAND | MF_STRING, IDM_HELP_ABOUT, I18N_Get(STR_MENU_ABOUT));
         DrawMenuBar(hwnd);
-        if (g_darkMode) ApplyMenuBarTheme(hwnd, TRUE);
     }
 
     if (g_btnFlush)
@@ -515,22 +512,19 @@ LRESULT UI_HandleOverviewCustomDraw(LPNMLVCUSTOMDRAW cd)
         else if (row == 1)
             pct = g_pagePct;
 
+        cd->clrTextBk = g_uiDarkMode ? RGB(48, 48, 52) : RGB(255, 255, 255);
         if (pct >= g_critPct)
         {
-            cd->clrText = g_darkMode ? RGB(230, 108, 108) : g_critColor;
+            cd->clrText = g_uiDarkMode ? RGB(235, 120, 120) : g_critColor;
             return CDRF_NEWFONT;
         }
         else if (pct >= g_warnPct)
         {
-            cd->clrText = g_darkMode ? RGB(228, 168, 76) : g_warnColor;
+            cd->clrText = g_uiDarkMode ? RGB(235, 185, 95) : g_warnColor;
             return CDRF_NEWFONT;
         }
-        else if (g_darkMode)
-        {
-            cd->clrText = RGB(224, 227, 231);
-            cd->clrTextBk = RGB(40, 43, 48);
-            return CDRF_NEWFONT;
-        }
+        cd->clrText = g_uiDarkMode ? RGB(232, 232, 236) : RGB(24, 24, 24);
+        return CDRF_NEWFONT;
     }
     return CDRF_DODEFAULT;
 }
@@ -565,314 +559,17 @@ void UI_Cleanup(void)
     }
 }
 
-static I18nKey SubmenuIdToKey(UINT id)
-{
-    switch (id)
-    {
-    case IDM_FILE_FLUSH: return STR_MENU_LESS_MEM;
-    case IDM_FILE_EXIT:  return STR_MENU_EXIT;
-    case IDM_HELP_ABOUT: return STR_MENU_ABOUT;
-    default:             return STR_MENU_ABOUT;
-    }
-}
-
-static void ApplyMenuBarTheme(HWND hwnd, BOOL dark)
-{
-    typedef int (WINAPI *PFN_SetPreferredAppMode)(int);
-    typedef void (WINAPI *PFN_FlushMenuThemes)(void);
-    static const I18nKey kTopKeys[4] = { STR_MENU_ACTION, STR_MENU_MONITOR, STR_MENU_SETTINGS, STR_MENU_HELP };
-    HMENU hMenu = GetMenu(hwnd);
-    HMODULE hUx;
-    MENUINFO mi;
-    int i;
-
-    if (!hMenu) return;
-
-    hUx = LoadLibraryW(L"uxtheme.dll");
-    if (hUx)
-    {
-        PFN_SetPreferredAppMode pfnAppMode = (PFN_SetPreferredAppMode)GetProcAddress(hUx, MAKEINTRESOURCEA(135));
-        PFN_FlushMenuThemes pfnFlushMenus = (PFN_FlushMenuThemes)GetProcAddress(hUx, MAKEINTRESOURCEA(136));
-        if (pfnAppMode) pfnAppMode(dark ? 1 /* AllowDark */ : 0 /* Default */);
-        if (pfnFlushMenus) pfnFlushMenus();
-        FreeLibrary(hUx);
-    }
-
-    if (dark && !g_hDarkMenuBrush)
-        g_hDarkMenuBrush = CreateSolidBrush(RGB(38, 41, 46));
-
-    ZeroMemory(&mi, sizeof(mi));
-    mi.cbSize = sizeof(mi);
-    mi.fMask = MIM_BACKGROUND | MIM_APPLYTOSUBMENUS;
-    mi.hbrBack = dark ? g_hDarkMenuBrush : NULL;
-    SetMenuInfo(hMenu, &mi);
-
-    for (i = 0; i < 4; i++)
-    {
-        MENUITEMINFOW mii;
-        HMENU hSub;
-        ZeroMemory(&mii, sizeof(mii));
-        mii.cbSize = sizeof(mii);
-        mii.fMask = MIIM_FTYPE | MIIM_DATA;
-        if (GetMenuItemInfoW(hMenu, i, TRUE, &mii))
-        {
-            if (dark)
-                mii.fType |= MFT_OWNERDRAW;
-            else
-                mii.fType &= ~MFT_OWNERDRAW;
-            mii.dwItemData = (ULONG_PTR)kTopKeys[i];
-            SetMenuItemInfoW(hMenu, i, TRUE, &mii);
-        }
-
-        hSub = GetSubMenu(hMenu, i);
-        if (hSub)
-        {
-            int j, count = GetMenuItemCount(hSub);
-            for (j = 0; j < count; j++)
-            {
-                MENUITEMINFOW smii;
-                ZeroMemory(&smii, sizeof(smii));
-                smii.cbSize = sizeof(smii);
-                smii.fMask = MIIM_FTYPE | MIIM_ID | MIIM_DATA;
-                if (GetMenuItemInfoW(hSub, j, TRUE, &smii))
-                {
-                    if (dark)
-                    {
-                        smii.fType |= MFT_OWNERDRAW;
-                        smii.dwItemData = (smii.fType & MFT_SEPARATOR)
-                            ? (ULONG_PTR)0x20000
-                            : ((ULONG_PTR)0x10000 | (ULONG_PTR)SubmenuIdToKey(smii.wID));
-                    }
-                    else
-                    {
-                        smii.fType &= ~MFT_OWNERDRAW;
-                        smii.dwItemData = 0;
-                    }
-                    SetMenuItemInfoW(hSub, j, TRUE, &smii);
-                }
-            }
-        }
-    }
-    DrawMenuBar(hwnd);
-}
-
-BOOL UI_HandleMenuMeasureItem(HWND hwnd, LPMEASUREITEMSTRUCT mis)
-{
-    HDC hdc;
-    HFONT hOld;
-    SIZE sz = { 48, 20 };
-    LPCWSTR txt;
-    WCHAR clean[64];
-    int i, j = 0;
-    BOOL isSub;
-
-    if (!mis || mis->CtlType != ODT_MENU) return FALSE;
-    if (mis->itemData == 0x20000)
-    {
-        mis->itemWidth = 80;
-        mis->itemHeight = 7;
-        return TRUE;
-    }
-
-    isSub = (mis->itemData & 0x10000) != 0;
-    txt = I18N_Get((I18nKey)(mis->itemData & 0xFFFF));
-    for (i = 0; txt[i] && j < 63; i++)
-    {
-        if (txt[i] != L'&') clean[j++] = txt[i];
-    }
-    clean[j] = L'\0';
-
-    hdc = GetDC(hwnd);
-    hOld = g_fontNormal ? (HFONT)SelectObject(hdc, g_fontNormal) : NULL;
-    GetTextExtentPoint32W(hdc, clean, j, &sz);
-    if (hOld) SelectObject(hdc, hOld);
-    ReleaseDC(hwnd, hdc);
-
-    mis->itemWidth = (UINT)(sz.cx + (isSub ? 36 : 8));
-    mis->itemHeight = (UINT)(sz.cy + (isSub ? 10 : 6));
-    return TRUE;
-}
-
-BOOL UI_HandleMenuDrawItem(LPDRAWITEMSTRUCT dis)
-{
-    LPCWSTR txt;
-    WCHAR clean[64];
-    int i, j = 0;
-    BOOL hot, isSub;
-    HBRUSH hBg;
-    HFONT hOld;
-    RECT rc;
-
-    if (!dis || dis->CtlType != ODT_MENU) return FALSE;
-
-    if (dis->itemData == 0x20000)
-    {
-        HPEN hPen = CreatePen(PS_SOLID, 1, RGB(66, 70, 78));
-        HPEN hOldPen;
-        int cy = (dis->rcItem.top + dis->rcItem.bottom) / 2;
-        hBg = CreateSolidBrush(RGB(38, 41, 46));
-        FillRect(dis->hDC, &dis->rcItem, hBg);
-        DeleteObject(hBg);
-        hOldPen = (HPEN)SelectObject(dis->hDC, hPen);
-        MoveToEx(dis->hDC, dis->rcItem.left + 8, cy, NULL);
-        LineTo(dis->hDC, dis->rcItem.right - 8, cy);
-        SelectObject(dis->hDC, hOldPen);
-        DeleteObject(hPen);
-        return TRUE;
-    }
-
-    isSub = (dis->itemData & 0x10000) != 0;
-    txt = I18N_Get((I18nKey)(dis->itemData & 0xFFFF));
-    for (i = 0; txt[i] && j < 63; i++)
-    {
-        if (txt[i] != L'&') clean[j++] = txt[i];
-    }
-    clean[j] = L'\0';
-
-    hot = (dis->itemState & (ODS_SELECTED | ODS_HOTLIGHT)) != 0;
-    hBg = CreateSolidBrush(hot ? RGB(58, 62, 70) : RGB(38, 41, 46));
-    FillRect(dis->hDC, &dis->rcItem, hBg);
-    DeleteObject(hBg);
-
-    SetBkMode(dis->hDC, TRANSPARENT);
-    SetTextColor(dis->hDC, RGB(224, 227, 231));
-    hOld = g_fontNormal ? (HFONT)SelectObject(dis->hDC, g_fontNormal) : NULL;
-    rc = dis->rcItem;
-    if (isSub)
-    {
-        rc.left += 16;
-        DrawTextW(dis->hDC, clean, j, &rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-    }
-    else
-    {
-        DrawTextW(dis->hDC, clean, j, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    }
-    if (hOld) SelectObject(dis->hDC, hOld);
-    return TRUE;
-}
-
-BOOL UI_IsOverviewHeader(HWND hwndFrom)
-{
-    return (g_listOverview && hwndFrom && hwndFrom == ListView_GetHeader(g_listOverview));
-}
-
-LRESULT UI_HandleHeaderCustomDraw(HWND hwndHdr, LPNMCUSTOMDRAW cd)
-{
-    static const I18nKey kColKeys[4] = { STR_COL_POOL, STR_COL_USED, STR_COL_FREE, STR_COL_LOAD };
-    if (!g_darkMode || !cd)
-        return CDRF_DODEFAULT;
-
-    if (cd->dwDrawStage == CDDS_PREPAINT)
-    {
-        RECT rcHdr;
-        HBRUSH hBg = CreateSolidBrush(RGB(48, 52, 58));
-        HPEN hPen = CreatePen(PS_SOLID, 1, RGB(66, 70, 78));
-        HPEN hOldPen;
-        GetClientRect(hwndHdr, &rcHdr);
-        FillRect(cd->hdc, &rcHdr, hBg);
-        DeleteObject(hBg);
-        hOldPen = (HPEN)SelectObject(cd->hdc, hPen);
-        MoveToEx(cd->hdc, rcHdr.left, rcHdr.bottom - 1, NULL);
-        LineTo(cd->hdc, rcHdr.right, rcHdr.bottom - 1);
-        SelectObject(cd->hdc, hOldPen);
-        DeleteObject(hPen);
-        return CDRF_NOTIFYITEMDRAW;
-    }
-
-    if (cd->dwDrawStage == CDDS_ITEMPREPAINT)
-    {
-        int idx = (int)cd->dwItemSpec;
-        RECT rc = cd->rc;
-        HBRUSH hBg = CreateSolidBrush((cd->uItemState & CDIS_HOT) ? RGB(58, 62, 70) : RGB(48, 52, 58));
-        HPEN hPen = CreatePen(PS_SOLID, 1, RGB(66, 70, 78));
-        HPEN hOldPen;
-        HFONT hOldFont;
-        UINT fmt = (idx == 0) ? (DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS)
-                              : (DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
-
-        FillRect(cd->hdc, &rc, hBg);
-        DeleteObject(hBg);
-
-        hOldPen = (HPEN)SelectObject(cd->hdc, hPen);
-        MoveToEx(cd->hdc, rc.right - 1, rc.top + 3, NULL);
-        LineTo(cd->hdc, rc.right - 1, rc.bottom - 3);
-        MoveToEx(cd->hdc, rc.left, rc.bottom - 1, NULL);
-        LineTo(cd->hdc, rc.right, rc.bottom - 1);
-        SelectObject(cd->hdc, hOldPen);
-        DeleteObject(hPen);
-
-        if (idx >= 0 && idx < 4)
-        {
-            rc.left += 6;
-            rc.right -= 6;
-            SetBkMode(cd->hdc, TRANSPARENT);
-            SetTextColor(cd->hdc, RGB(224, 227, 231));
-            hOldFont = g_fontNormal ? (HFONT)SelectObject(cd->hdc, g_fontNormal) : NULL;
-            DrawTextW(cd->hdc, I18N_Get(kColKeys[idx]), -1, &rc, fmt);
-            if (hOldFont) SelectObject(cd->hdc, hOldFont);
-        }
-        return CDRF_SKIPDEFAULT;
-    }
-
-    return CDRF_DODEFAULT;
-}
-
 void UI_ApplyTheme(HWND hwnd, BOOL dark)
 {
-    typedef HRESULT (WINAPI *PFN_DwmSetWindowAttribute)(HWND, DWORD, LPCVOID, DWORD);
-    typedef HRESULT (WINAPI *PFN_SetWindowTheme)(HWND, LPCWSTR, LPCWSTR);
-    HMODULE hDwm, hUx;
-    COLORREF bgSurf = dark ? RGB(40, 43, 48) : GetSysColor(COLOR_WINDOW);
-    COLORREF txtCol = dark ? RGB(224, 227, 231) : GetSysColor(COLOR_WINDOWTEXT);
-
-    g_darkMode = dark;
-
-    hDwm = LoadLibraryW(L"dwmapi.dll");
-    if (hDwm)
-    {
-        PFN_DwmSetWindowAttribute pfnDwm = (PFN_DwmSetWindowAttribute)GetProcAddress(hDwm, "DwmSetWindowAttribute");
-        if (pfnDwm)
-        {
-            BOOL val = dark ? TRUE : FALSE;
-            if (FAILED(pfnDwm(hwnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &val, sizeof(val))))
-                pfnDwm(hwnd, 19, &val, sizeof(val));
-        }
-        FreeLibrary(hDwm);
-    }
-
-    hUx = LoadLibraryW(L"uxtheme.dll");
-    if (hUx)
-    {
-        PFN_SetWindowTheme pfnTheme = (PFN_SetWindowTheme)GetProcAddress(hUx, "SetWindowTheme");
-        if (pfnTheme)
-        {
-            LPCWSTR themeName = dark ? L"DarkMode_Explorer" : L"Explorer";
-            if (g_btnFlush) pfnTheme(g_btnFlush, themeName, NULL);
-            if (g_btnToggleOverview) pfnTheme(g_btnToggleOverview, themeName, NULL);
-            if (g_listOverview)
-            {
-                HWND hHdr = ListView_GetHeader(g_listOverview);
-                pfnTheme(g_listOverview, themeName, NULL);
-                if (hHdr) pfnTheme(hHdr, dark ? L"DarkMode_ItemsView" : L"Explorer", NULL);
-            }
-        }
-        FreeLibrary(hUx);
-    }
-
+    UNREFERENCED_PARAMETER(hwnd);
+    g_uiDarkMode = dark;
     if (g_listOverview)
     {
-        ListView_SetExtendedListViewStyle(g_listOverview,
-            LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | (dark ? 0 : LVS_EX_GRIDLINES));
-        ListView_SetBkColor(g_listOverview, bgSurf);
-        ListView_SetTextBkColor(g_listOverview, bgSurf);
-        ListView_SetTextColor(g_listOverview, txtCol);
+        ListView_SetBkColor(g_listOverview, dark ? RGB(48, 48, 52) : RGB(255, 255, 255));
+        ListView_SetTextBkColor(g_listOverview, dark ? RGB(48, 48, 52) : RGB(255, 255, 255));
+        ListView_SetTextColor(g_listOverview, dark ? RGB(232, 232, 236) : RGB(24, 24, 24));
         InvalidateRect(g_listOverview, NULL, TRUE);
     }
-
     if (g_graphRam)
-        InvalidateRect(g_graphRam, NULL, FALSE);
-
-    Settings_ApplyTheme(dark);
-    ApplyMenuBarTheme(hwnd, dark);
-    RedrawWindow(hwnd, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
+        InvalidateRect(g_graphRam, NULL, TRUE);
 }

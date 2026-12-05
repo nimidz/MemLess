@@ -84,7 +84,7 @@ void ResetAppConfigDefaults(AppConfig *cfg)
     cfg->pauseOnFullscreen = TRUE;
     cfg->checkUpdates = TRUE;
     cfg->lastUpdateCheckSec = 0;
-    cfg->darkMode = FALSE;
+    cfg->themeMode = 0;
 
     cfg->hotkeyEnabled = FALSE;
     cfg->hotkeyCode = MAKEWORD('F', HOTKEYF_CONTROL | HOTKEYF_ALT);
@@ -151,7 +151,6 @@ void LoadAppConfig(AppConfig *cfg)
         GetPrivateProfileStringW(L"General", L"LastUpdateCheck", L"0", tsBuf, 32, ini);
         cfg->lastUpdateCheckSec = _wcstoui64(tsBuf, NULL, 10);
     }
-    cfg->darkMode = GetPrivateProfileIntW(L"General", L"DarkMode", def.darkMode, ini) != 0;
 
     cfg->hotkeyEnabled = GetPrivateProfileIntW(L"General", L"HotkeyEnabled", def.hotkeyEnabled, ini) != 0;
     cfg->hotkeyCode = (DWORD)GetPrivateProfileIntW(L"General", L"HotkeyCode", (INT)def.hotkeyCode, ini);
@@ -177,6 +176,8 @@ void LoadAppConfig(AppConfig *cfg)
 
     GetPrivateProfileStringW(L"Flush", L"Whitelist", def.whitelist, cfg->whitelist, 512, ini);
     GetPrivateProfileStringW(L"General", L"Language", def.language, cfg->language, 48, ini);
+    cfg->themeMode = (int)GetPrivateProfileIntW(L"General", L"Theme", def.themeMode, ini);
+    if (cfg->themeMode != 1) cfg->themeMode = 0;
 }
 
 static void WriteIntIni(LPCWSTR section, LPCWSTR key, DWORD val, LPCWSTR ini)
@@ -217,12 +218,12 @@ void SaveAppConfig(const AppConfig *cfg)
         tsBuf[31] = L'\0';
         WritePrivateProfileStringW(L"General", L"LastUpdateCheck", tsBuf, ini);
     }
-    WriteIntIni(L"General", L"DarkMode", cfg->darkMode ? 1 : 0, ini);
     WriteIntIni(L"General", L"HotkeyEnabled", cfg->hotkeyEnabled ? 1 : 0, ini);
     WriteIntIni(L"General", L"HotkeyCode", cfg->hotkeyCode, ini);
     WriteIntIni(L"General", L"AutoRefreshProcesses", cfg->autoRefreshProcesses ? 1 : 0, ini);
     WriteIntIni(L"General", L"OverviewExpanded", cfg->overviewExpanded ? 1 : 0, ini);
     WritePrivateProfileStringW(L"General", L"Language", cfg->language, ini);
+    WriteIntIni(L"General", L"Theme", (DWORD)cfg->themeMode, ini);
 
     WriteIntIni(L"Tray", L"WarnPercent", cfg->trayWarnPercent, ini);
     WriteIntIni(L"Tray", L"CritPercent", cfg->trayCritPercent, ini);
