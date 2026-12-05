@@ -51,20 +51,16 @@ static const WCHAR *kTrayClickNames[] = {
 static LRESULT CALLBACK SettingsPageWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     if (msg == WM_ERASEBKGND) {
+        if (Theme_HandleEraseBkgnd(hwnd, (HDC)wParam)) return 1;
         RECT rc;
         GetClientRect(hwnd, &rc);
-        if (Theme_IsDark()) {
-            Theme_EnsureBrushes();
-            FillRect((HDC)wParam, &rc, g_themeBgBrush);
-        } else {
-            FillRect((HDC)wParam, &rc, (HBRUSH)(COLOR_BTNFACE + 1));
-        }
+        FillRect((HDC)wParam, &rc, (HBRUSH)(COLOR_BTNFACE + 1));
         return 1;
     }
-    if (msg == WM_CTLCOLORSTATIC || msg == WM_CTLCOLORBTN ||
-        msg == WM_CTLCOLOREDIT || msg == WM_CTLCOLORLISTBOX) {
-        LRESULT res = Theme_HandleCtlColor(msg, (HDC)wParam);
-        if (res) return res;
+    {
+        LRESULT themeRes = 0;
+        if (Theme_HandleCtlColor(msg, wParam, lParam, &themeRes))
+            return themeRes;
     }
     if (msg == WM_DRAWITEM) {
         LPDRAWITEMSTRUCT dis = (LPDRAWITEMSTRUCT)lParam;
@@ -90,11 +86,6 @@ static LRESULT CALLBACK SettingsPageWndProc(HWND hwnd, UINT msg, WPARAM wParam, 
         return SendMessageW(GetParent(hwnd), WM_COMMAND, wParam, lParam);
     }
     if (msg == WM_NOTIFY) {
-        LPNMHDR nm = (LPNMHDR)lParam;
-        if (nm && nm->code == NM_CUSTOMDRAW && Theme_IsDark()) {
-            LRESULT r = Theme_HandleButtonCustomDraw((LPNMCUSTOMDRAW)lParam);
-            if (r != CDRF_DODEFAULT) return r;
-        }
         return SendMessageW(GetParent(hwnd), WM_NOTIFY, wParam, lParam);
     }
     return DefWindowProcW(hwnd, msg, wParam, lParam);
@@ -189,8 +180,8 @@ void Settings_SyncFromConfig(HWND hwndParent, const AppConfig *cfg)
     CheckDlgButton(p2, IDC_SET_CHK_TOPMOST,       cfg->alwaysOnTop ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_BALLOON,       cfg->showBalloon ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(p2, IDC_SET_CHK_UPDATE,        cfg->checkUpdates ? BST_CHECKED : BST_UNCHECKED);
-    SendDlgItemMessageW(p2, IDC_SET_COMBO_THEME, CB_SETCURSEL, (cfg->themeMode == 1) ? 1 : 0, 0);
     SendDlgItemMessageW(p2, IDC_SET_COMBO_LANG, CB_SETCURSEL, I18N_FindLanguage(cfg->language), 0);
+    SendDlgItemMessageW(p2, IDC_SET_COMBO_THEME, CB_SETCURSEL, cfg->darkTheme ? 1 : 0, 0);
 
     /* Panel 3: Tray */
     SendDlgItemMessageW(p3, IDC_SET_COMBO_TRAYSTYLE, CB_SETCURSEL,
@@ -267,11 +258,10 @@ static void ReadFromUI(AppConfig *cfg)
     cfg->alwaysOnTop           = (IsDlgButtonChecked(p2, IDC_SET_CHK_TOPMOST) == BST_CHECKED);
     cfg->showBalloon           = (IsDlgButtonChecked(p2, IDC_SET_CHK_BALLOON) == BST_CHECKED);
     cfg->checkUpdates          = (IsDlgButtonChecked(p2, IDC_SET_CHK_UPDATE) == BST_CHECKED);
-    val = (int)SendDlgItemMessageW(p2, IDC_SET_COMBO_THEME, CB_GETCURSEL, 0, 0);
-    cfg->themeMode             = (val == 1) ? 1 : 0;
     val = (int)SendDlgItemMessageW(p2, IDC_SET_COMBO_LANG, CB_GETCURSEL, 0, 0);
     wcsncpy(cfg->language, I18N_GetLanguageName(val), 47);
     cfg->language[47] = L'\0';
+    cfg->darkTheme = ((int)SendDlgItemMessageW(p2, IDC_SET_COMBO_THEME, CB_GETCURSEL, 0, 0) == 1);
 
     val = (int)SendDlgItemMessageW(p3, IDC_SET_SPIN_WARN, UDM_GETPOS32, 0, 0);
     if (val < 10) val = 10;
@@ -427,32 +417,34 @@ void Settings_CreateControls(HWND hwndParent, HINSTANCE hInst, HFONT hFont, cons
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"General",
         WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 0, 0, 302, 284, IDC_SET_GRP_GEN, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Start with Windows",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 22, 270, 22, IDC_SET_CHK_STARTUP, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 24, 270, 22, IDC_SET_CHK_STARTUP, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Start minimized",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 48, 270, 22, IDC_SET_CHK_MINIMIZED, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 52, 270, 22, IDC_SET_CHK_MINIMIZED, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Confirm before flush",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 74, 270, 22, IDC_SET_CHK_CONFIRM, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 80, 270, 22, IDC_SET_CHK_CONFIRM, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Always on top",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 100, 270, 22, IDC_SET_CHK_TOPMOST, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 108, 270, 22, IDC_SET_CHK_TOPMOST, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Tray notifications",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 126, 270, 22, IDC_SET_CHK_BALLOON, hFont);
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 136, 270, 22, IDC_SET_CHK_BALLOON, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"BUTTON", L"Check for updates automatically",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 152, 270, 22, IDC_SET_CHK_UPDATE, hFont);
-    MakeCtrl(g_catPanels[2], hInst, L"STATIC", L"Theme:",
-        WS_CHILD | WS_VISIBLE, 0, 14, 186, 96, 20, IDC_SET_LBL_THEME, hFont);
-    hCombo = MakeCtrl(g_catPanels[2], hInst, L"COMBOBOX", L"",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST, 0,
-        118, 183, 170, 90, IDC_SET_COMBO_THEME, hFont);
-    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Light");
-    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Dark");
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 14, 164, 270, 22, IDC_SET_CHK_UPDATE, hFont);
     MakeCtrl(g_catPanels[2], hInst, L"STATIC", L"Language:",
-        WS_CHILD | WS_VISIBLE, 0, 14, 220, 96, 20, IDC_SET_LBL_LANG, hFont);
+        WS_CHILD | WS_VISIBLE, 0, 14, 200, 96, 20, IDC_SET_LBL_LANG, hFont);
     hCombo = MakeCtrl(g_catPanels[2], hInst, L"COMBOBOX", L"",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL, 0,
-        118, 217, 170, 180, IDC_SET_COMBO_LANG, hFont);
+        118, 197, 170, 180, IDC_SET_COMBO_LANG, hFont);
     for (i = 0; i < I18N_LANG_COUNT; i++) {
         SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)I18N_GetLanguageName(i));
     }
+
+    MakeCtrl(g_catPanels[2], hInst, L"STATIC", L"Theme:",
+        WS_CHILD | WS_VISIBLE, 0, 14, 232, 96, 20, IDC_SET_LBL_THEME, hFont);
+    hCombo = MakeCtrl(g_catPanels[2], hInst, L"COMBOBOX", L"",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST, 0,
+        118, 229, 170, 90, IDC_SET_COMBO_THEME, hFont);
+    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Light");
+    SendMessageW(hCombo, CB_ADDSTRING, 0, (LPARAM)L"Dark");
+    SendMessageW(hCombo, CB_SETCURSEL, 0, 0);
 
     /* --- Panel 3: Tray --- */
     MakeCtrl(g_catPanels[3], hInst, L"BUTTON", L"Icon & Colors",
@@ -711,8 +703,8 @@ BOOL Settings_HandleCommand(HWND hwndParent, WPARAM wParam, AppConfig *cfg)
     }
 
     if ((id == IDC_SET_COMBO_TRAYSTYLE || id == IDC_SET_COMBO_LCLICK ||
-         id == IDC_SET_COMBO_MCLICK || id == IDC_SET_COMBO_THEME ||
-         id == IDC_SET_COMBO_LANG) && code == CBN_SELCHANGE) {
+         id == IDC_SET_COMBO_MCLICK || id == IDC_SET_COMBO_LANG ||
+         id == IDC_SET_COMBO_THEME) && code == CBN_SELCHANGE) {
         ApplyRealtime(hwndParent, cfg);
         return TRUE;
     }
@@ -774,6 +766,7 @@ void Settings_ApplyLanguage(HWND hwndParent)
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_TOPMOST,       I18N_Get(STR_CHK_TOPMOST));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_BALLOON,       I18N_Get(STR_CHK_BALLOON));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_CHK_UPDATE,        I18N_Get(STR_CHK_CHECK_UPDATE));
+        SetDlgItemTextW(g_catPanels[2], IDC_SET_LBL_LANG,          I18N_Get(STR_LBL_LANGUAGE));
         SetDlgItemTextW(g_catPanels[2], IDC_SET_LBL_THEME,         I18N_Get(STR_LBL_THEME));
         {
             HWND hTheme = GetDlgItem(g_catPanels[2], IDC_SET_COMBO_THEME);
@@ -784,7 +777,6 @@ void Settings_ApplyLanguage(HWND hwndParent)
             SendMessageW(hTheme, CB_ADDSTRING, 0, (LPARAM)I18N_Get(STR_THEME_DARK));
             SendMessageW(hTheme, CB_SETCURSEL, selTheme, 0);
         }
-        SetDlgItemTextW(g_catPanels[2], IDC_SET_LBL_LANG,          I18N_Get(STR_LBL_LANGUAGE));
     }
     if (g_catPanels[3]) {
         HWND hStyle = GetDlgItem(g_catPanels[3], IDC_SET_COMBO_TRAYSTYLE);

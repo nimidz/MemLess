@@ -2,6 +2,7 @@
 #include "i18n.h"
 #include "resource.h"
 #include "settings.h"
+#include "theme.h"
 #include <stdio.h>
 
 #ifndef BCM_SETSHIELD
@@ -23,7 +24,6 @@ static DWORD g_warnPct = 65;
 static DWORD g_critPct = 85;
 static COLORREF g_warnColor = RGB(202, 128, 12);
 static COLORREF g_critColor = RGB(192, 42, 42);
-static BOOL     g_uiDarkMode = FALSE;
 static WCHAR g_graphLabel[64] = L"RAM: 0%";
 
 /* Compact Task Manager-style RAM Graph state */
@@ -53,7 +53,8 @@ static LRESULT CALLBACK RamGraphWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
         if (w > 4 && h > 4)
         {
             DWORD curPct = g_graphSamples[GRAPH_HISTORY_LEN - 1];
-            COLORREF lineColor, fillColor, gridColor, borderColor;
+            BOOL isDark = Theme_IsDark();
+            COLORREF lineColor, fillColor, gridColor, borderColor, bgColor, txtColor;
             HBRUSH hBg, hFill;
             HPEN hGridPen, hLinePen, hBorderPen, hOldPen;
             HFONT hOldFont;
@@ -61,31 +62,58 @@ static LRESULT CALLBACK RamGraphWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
             RECT rcTxt;
             int i;
 
-            if (curPct >= g_critPct)
+            if (isDark)
             {
-                lineColor = g_critColor;
-                fillColor = g_uiDarkMode
-                    ? RGB((GetRValue(g_critColor) + 42 * 2) / 3, (GetGValue(g_critColor) + 42 * 2) / 3, (GetBValue(g_critColor) + 42 * 2) / 3)
-                    : RGB((GetRValue(g_critColor) + 255 * 3) / 4, (GetGValue(g_critColor) + 255 * 3) / 4, (GetBValue(g_critColor) + 255 * 3) / 4);
-                borderColor = g_uiDarkMode ? RGB(140, 64, 64) : g_critColor;
-            }
-            else if (curPct >= g_warnPct)
-            {
-                lineColor = g_warnColor;
-                fillColor = g_uiDarkMode
-                    ? RGB((GetRValue(g_warnColor) + 42 * 2) / 3, (GetGValue(g_warnColor) + 42 * 2) / 3, (GetBValue(g_warnColor) + 42 * 2) / 3)
-                    : RGB((GetRValue(g_warnColor) + 255 * 3) / 4, (GetGValue(g_warnColor) + 255 * 3) / 4, (GetBValue(g_warnColor) + 255 * 3) / 4);
-                borderColor = g_uiDarkMode ? RGB(145, 104, 42) : g_warnColor;
+                bgColor = THEME_DARK_CTRL;
+                gridColor = RGB(58, 58, 68);
+                txtColor = THEME_DARK_TEXT;
+                if (curPct >= g_critPct)
+                {
+                    lineColor = RGB(215, 95, 95);
+                    fillColor = RGB(74, 42, 46);
+                    borderColor = RGB(145, 72, 74);
+                }
+                else if (curPct >= g_warnPct)
+                {
+                    lineColor = RGB(214, 158, 62);
+                    fillColor = RGB(74, 60, 38);
+                    borderColor = RGB(145, 112, 52);
+                }
+                else
+                {
+                    lineColor = RGB(109, 164, 216);
+                    fillColor = RGB(44, 70, 96);
+                    borderColor = THEME_DARK_BORDER;
+                }
             }
             else
             {
-                lineColor = g_uiDarkMode ? RGB(92, 160, 210) : RGB(17, 125, 187);
-                fillColor = g_uiDarkMode ? RGB(54, 72, 88) : RGB(217, 236, 249);
-                borderColor = g_uiDarkMode ? RGB(78, 78, 86) : RGB(130, 175, 208);
+                bgColor = RGB(252, 253, 255);
+                gridColor = RGB(230, 238, 246);
+                txtColor = RGB(50, 60, 70);
+                if (curPct >= g_critPct)
+                {
+                    lineColor = g_critColor;
+                    fillColor = RGB((GetRValue(g_critColor) + 255 * 3) / 4, (GetGValue(g_critColor) + 255 * 3) / 4,
+                                    (GetBValue(g_critColor) + 255 * 3) / 4);
+                    borderColor = g_critColor;
+                }
+                else if (curPct >= g_warnPct)
+                {
+                    lineColor = g_warnColor;
+                    fillColor = RGB((GetRValue(g_warnColor) + 255 * 3) / 4, (GetGValue(g_warnColor) + 255 * 3) / 4,
+                                    (GetBValue(g_warnColor) + 255 * 3) / 4);
+                    borderColor = g_warnColor;
+                }
+                else
+                {
+                    lineColor = RGB(17, 125, 187);
+                    fillColor = RGB(217, 236, 249);
+                    borderColor = RGB(130, 175, 208);
+                }
             }
-            gridColor = g_uiDarkMode ? RGB(58, 58, 64) : RGB(230, 238, 246);
 
-            hBg = CreateSolidBrush(g_uiDarkMode ? RGB(42, 42, 46) : RGB(252, 253, 255));
+            hBg = CreateSolidBrush(bgColor);
             FillRect(hdcMem, &rc, hBg);
             DeleteObject(hBg);
 
@@ -145,7 +173,7 @@ static LRESULT CALLBACK RamGraphWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
             {
                 hOldFont = (HFONT)SelectObject(hdcMem, g_fontNormal);
                 SetBkMode(hdcMem, TRANSPARENT);
-                SetTextColor(hdcMem, g_uiDarkMode ? RGB(232, 232, 236) : RGB(50, 60, 70));
+                SetTextColor(hdcMem, txtColor);
                 rcTxt.left = 6;
                 rcTxt.top = 3;
                 rcTxt.right = w - 6;
@@ -512,21 +540,23 @@ LRESULT UI_HandleOverviewCustomDraw(LPNMLVCUSTOMDRAW cd)
         else if (row == 1)
             pct = g_pagePct;
 
-        cd->clrTextBk = g_uiDarkMode ? RGB(48, 48, 52) : RGB(255, 255, 255);
         if (pct >= g_critPct)
         {
-            cd->clrText = g_uiDarkMode ? RGB(235, 120, 120) : g_critColor;
+            cd->clrText = Theme_IsDark() ? RGB(235, 110, 110) : g_critColor;
             return CDRF_NEWFONT;
         }
         else if (pct >= g_warnPct)
         {
-            cd->clrText = g_uiDarkMode ? RGB(235, 185, 95) : g_warnColor;
+            cd->clrText = Theme_IsDark() ? RGB(235, 175, 75) : g_warnColor;
             return CDRF_NEWFONT;
         }
-        cd->clrText = g_uiDarkMode ? RGB(232, 232, 236) : RGB(24, 24, 24);
-        return CDRF_NEWFONT;
     }
     return CDRF_DODEFAULT;
+}
+
+HWND UI_GetOverviewList(void)
+{
+    return g_listOverview;
 }
 
 void UI_ShowFlushSplitMenu(HWND hwnd)
@@ -557,19 +587,4 @@ void UI_Cleanup(void)
         DeleteObject(g_fontNormal);
         g_fontNormal = NULL;
     }
-}
-
-void UI_ApplyTheme(HWND hwnd, BOOL dark)
-{
-    UNREFERENCED_PARAMETER(hwnd);
-    g_uiDarkMode = dark;
-    if (g_listOverview)
-    {
-        ListView_SetBkColor(g_listOverview, dark ? RGB(48, 48, 52) : RGB(255, 255, 255));
-        ListView_SetTextBkColor(g_listOverview, dark ? RGB(48, 48, 52) : RGB(255, 255, 255));
-        ListView_SetTextColor(g_listOverview, dark ? RGB(232, 232, 236) : RGB(24, 24, 24));
-        InvalidateRect(g_listOverview, NULL, TRUE);
-    }
-    if (g_graphRam)
-        InvalidateRect(g_graphRam, NULL, TRUE);
 }

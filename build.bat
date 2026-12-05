@@ -21,7 +21,7 @@ if not exist build\x64 mkdir build\x64
 if not exist build\x86 mkdir build\x86
 if not exist build\arm64 mkdir build\arm64
 
-set "SRC_FILES=src\main.c src\privilege.c src\memory.c src\config.c src\tray.c src\ui.c src\settings.c src\i18n.c src\updater.c"
+set "SRC_FILES=src\main.c src\privilege.c src\memory.c src\config.c src\tray.c src\ui.c src\settings.c src\i18n.c src\theme.c src\updater.c"
 set "LIBS=user32.lib gdi32.lib comctl32.lib shell32.lib advapi32.lib psapi.lib ole32.lib comdlg32.lib winhttp.lib"
 set "ARM64_FLAG="
 
@@ -33,7 +33,7 @@ if errorlevel 1 exit /b 1
 cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS /I"src" /I"res" /Fobuild\x64\ /c %SRC_FILES%
 if errorlevel 1 exit /b 1
 link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-x64.exe ^
-    build\x64\main.obj build\x64\privilege.obj build\x64\memory.obj build\x64\config.obj build\x64\tray.obj build\x64\ui.obj build\x64\settings.obj build\x64\i18n.obj build\x64\updater.obj build\x64\resource.res ^
+    build\x64\main.obj build\x64\privilege.obj build\x64\memory.obj build\x64\config.obj build\x64\tray.obj build\x64\ui.obj build\x64\settings.obj build\x64\i18n.obj build\x64\theme.obj build\x64\updater.obj build\x64\resource.res ^
     %LIBS%
 if errorlevel 1 exit /b 1
 
@@ -48,7 +48,7 @@ if exist "%VS_PATH%\VC\Auxiliary\Build\vcvarsamd64_arm64.bat" (
         cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0A00 /DWINVER=0x0A00 /D_CRT_SECURE_NO_WARNINGS /I"src" /I"res" /Fobuild\arm64\ /c %SRC_FILES%
         if errorlevel 1 exit /b 1
         link.exe /nologo /SUBSYSTEM:WINDOWS /OUT:build\MemLess-arm64.exe ^
-            build\arm64\main.obj build\arm64\privilege.obj build\arm64\memory.obj build\arm64\config.obj build\arm64\tray.obj build\arm64\ui.obj build\arm64\settings.obj build\arm64\i18n.obj build\arm64\updater.obj build\arm64\resource.res ^
+            build\arm64\main.obj build\arm64\privilege.obj build\arm64\memory.obj build\arm64\config.obj build\arm64\tray.obj build\arm64\ui.obj build\arm64\settings.obj build\arm64\i18n.obj build\arm64\theme.obj build\arm64\updater.obj build\arm64\resource.res ^
             %LIBS%
         if errorlevel 1 exit /b 1
         set "ARM64_FLAG=/DHAS_ARM64"
@@ -67,7 +67,7 @@ if errorlevel 1 exit /b 1
 cl.exe /nologo /utf-8 /W3 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_CRT_SECURE_NO_WARNINGS /I"src" /I"res" /Fobuild\x86\ /c %SRC_FILES%
 if errorlevel 1 exit /b 1
 link.exe /nologo /SUBSYSTEM:WINDOWS /LARGEADDRESSAWARE /OUT:build\MemLess-x86.exe ^
-    build\x86\main.obj build\x86\privilege.obj build\x86\memory.obj build\x86\config.obj build\x86\tray.obj build\x86\ui.obj build\x86\settings.obj build\x86\i18n.obj build\x86\updater.obj build\x86\resource.res ^
+    build\x86\main.obj build\x86\privilege.obj build\x86\memory.obj build\x86\config.obj build\x86\tray.obj build\x86\ui.obj build\x86\settings.obj build\x86\i18n.obj build\x86\theme.obj build\x86\updater.obj build\x86\resource.res ^
     %LIBS%
 if errorlevel 1 exit /b 1
 

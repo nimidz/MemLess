@@ -162,16 +162,6 @@ static void ResetAutoCleanTimer(HWND hwnd)
     }
 }
 
-static void ApplyActiveTheme(HWND hwnd)
-{
-    BOOL dark = (g_cfg.themeMode == 1);
-    Theme_SetDark(dark);
-    Theme_ApplyTitleBar(hwnd, dark);
-    UI_ApplyTheme(hwnd, dark);
-    Theme_ApplyToWindowTree(hwnd);
-    RedrawWindow(hwnd, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
-}
-
 static void ApplyUpdatedSettings(HWND hwnd)
 {
     MemSnapshot snap;
@@ -182,9 +172,10 @@ static void ApplyUpdatedSettings(HWND hwnd)
         UI_ApplyLanguage(hwnd);
         Settings_ApplyLanguage(hwnd);
     }
-    if ((g_cfg.themeMode == 1) != Theme_IsDark())
+    if (g_cfg.darkTheme != Theme_IsDark())
     {
-        ApplyActiveTheme(hwnd);
+        Theme_SetDark(g_cfg.darkTheme);
+        Theme_ApplyToWindow(hwnd);
     }
     ApplyAlwaysOnTop(hwnd);
     ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
@@ -296,11 +287,12 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         }
         LoadAppConfig(&g_cfg);
         I18N_SetLanguage(I18N_FindLanguage(g_cfg.language));
+        Theme_SetDark(g_cfg.darkTheme);
 
         UI_CreateControls(hwnd, ((LPCREATESTRUCTW)lParam)->hInstance, &g_cfg, g_isElevated);
         UI_ApplyLanguage(hwnd);
         Settings_ApplyLanguage(hwnd);
-        ApplyActiveTheme(hwnd);
+        Theme_ApplyToWindow(hwnd);
         ApplyAlwaysOnTop(hwnd);
         ApplyGlobalHotkey(hwnd, g_cfg.hotkeyEnabled, g_cfg.hotkeyCode);
 
@@ -464,23 +456,18 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         return 0;
 
     case WM_ERASEBKGND:
-        if (Theme_IsDark())
-        {
-            RECT rc;
-            GetClientRect(hwnd, &rc);
-            Theme_EnsureBrushes();
-            FillRect((HDC)wParam, &rc, g_themeBgBrush);
-            return 1;
-        }
+        if (Theme_HandleEraseBkgnd(hwnd, (HDC)wParam))
+            return TRUE;
         break;
 
     case WM_CTLCOLORSTATIC:
-    case WM_CTLCOLORBTN:
     case WM_CTLCOLOREDIT:
     case WM_CTLCOLORLISTBOX:
+    case WM_CTLCOLORBTN:
     {
-        LRESULT res = Theme_HandleCtlColor(msg, (HDC)wParam);
-        if (res) return res;
+        LRESULT themeRes = 0;
+        if (Theme_HandleCtlColor(msg, wParam, lParam, &themeRes))
+            return themeRes;
         break;
     }
 
@@ -489,11 +476,10 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         if (!nm)
             break;
 
-        if (nm->code == NM_CUSTOMDRAW && Theme_IsDark())
+        if (nm->code == NM_CUSTOMDRAW && UI_GetOverviewList() &&
+            nm->hwndFrom == ListView_GetHeader(UI_GetOverviewList()))
         {
-            LRESULT btnRes = Theme_HandleButtonCustomDraw((LPNMCUSTOMDRAW)lParam);
-            if (btnRes != CDRF_DODEFAULT)
-                return btnRes;
+            return Theme_HandleHeaderCustomDraw((LPNMLVCUSTOMDRAW)lParam);
         }
 
         if (nm->idFrom == IDC_LIST_OVERVIEW && nm->code == NM_CUSTOMDRAW)

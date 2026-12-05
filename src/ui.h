@@ -30,6 +30,7 @@ void UI_UpdateMemoryStats(const MemSnapshot *snap, const AppConfig *cfg);
  * Handles NM_CUSTOMDRAW for the grouped Overview ListView (high-usage color highlighting).
  */
 LRESULT UI_HandleOverviewCustomDraw(LPNMLVCUSTOMDRAW cd);
+HWND UI_GetOverviewList(void);
 
 /**
  * Shows the dropdown menu for the Flush Memory split button.
@@ -45,10 +46,5 @@ void UI_Cleanup(void);
  * Updates main window menu bar and front-page strings to the active i18n language.
  */
 void UI_ApplyLanguage(HWND hwnd);
-
-/**
- * Applies Light (FALSE) or Soft Dark (TRUE) theme to main window controls.
- */
-void UI_ApplyTheme(HWND hwnd, BOOL dark);
 
 #endif /* UI_H */

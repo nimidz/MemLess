@@ -83,8 +83,8 @@ void ResetAppConfigDefaults(AppConfig *cfg)
     cfg->confirmBeforeClean = FALSE;
     cfg->pauseOnFullscreen = TRUE;
     cfg->checkUpdates = TRUE;
+    cfg->darkTheme = FALSE;
     cfg->lastUpdateCheckSec = 0;
-    cfg->themeMode = 0;
 
     cfg->hotkeyEnabled = FALSE;
     cfg->hotkeyCode = MAKEWORD('F', HOTKEYF_CONTROL | HOTKEYF_ALT);
@@ -146,6 +146,7 @@ void LoadAppConfig(AppConfig *cfg)
     cfg->confirmBeforeClean = GetPrivateProfileIntW(L"General", L"ConfirmClean", def.confirmBeforeClean, ini) != 0;
     cfg->pauseOnFullscreen = GetPrivateProfileIntW(L"General", L"PauseOnFullscreen", def.pauseOnFullscreen, ini) != 0;
     cfg->checkUpdates = GetPrivateProfileIntW(L"General", L"CheckUpdates", def.checkUpdates, ini) != 0;
+    cfg->darkTheme = GetPrivateProfileIntW(L"General", L"DarkTheme", def.darkTheme, ini) != 0;
     {
         WCHAR tsBuf[32] = {0};
         GetPrivateProfileStringW(L"General", L"LastUpdateCheck", L"0", tsBuf, 32, ini);
@@ -176,8 +177,6 @@ void LoadAppConfig(AppConfig *cfg)
 
     GetPrivateProfileStringW(L"Flush", L"Whitelist", def.whitelist, cfg->whitelist, 512, ini);
     GetPrivateProfileStringW(L"General", L"Language", def.language, cfg->language, 48, ini);
-    cfg->themeMode = (int)GetPrivateProfileIntW(L"General", L"Theme", def.themeMode, ini);
-    if (cfg->themeMode != 1) cfg->themeMode = 0;
 }
 
 static void WriteIntIni(LPCWSTR section, LPCWSTR key, DWORD val, LPCWSTR ini)
@@ -212,6 +211,7 @@ void SaveAppConfig(const AppConfig *cfg)
     WriteIntIni(L"General", L"ConfirmClean", cfg->confirmBeforeClean ? 1 : 0, ini);
     WriteIntIni(L"General", L"PauseOnFullscreen", cfg->pauseOnFullscreen ? 1 : 0, ini);
     WriteIntIni(L"General", L"CheckUpdates", cfg->checkUpdates ? 1 : 0, ini);
+    WriteIntIni(L"General", L"DarkTheme", cfg->darkTheme ? 1 : 0, ini);
     {
         WCHAR tsBuf[32];
         _snwprintf(tsBuf, 32, L"%llu", cfg->lastUpdateCheckSec);
@@ -223,7 +223,6 @@ void SaveAppConfig(const AppConfig *cfg)
     WriteIntIni(L"General", L"AutoRefreshProcesses", cfg->autoRefreshProcesses ? 1 : 0, ini);
     WriteIntIni(L"General", L"OverviewExpanded", cfg->overviewExpanded ? 1 : 0, ini);
     WritePrivateProfileStringW(L"General", L"Language", cfg->language, ini);
-    WriteIntIni(L"General", L"Theme", (DWORD)cfg->themeMode, ini);
 
     WriteIntIni(L"Tray", L"WarnPercent", cfg->trayWarnPercent, ini);
     WriteIntIni(L"Tray", L"CritPercent", cfg->trayCritPercent, ini);
