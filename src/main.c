@@ -23,7 +23,8 @@ static UINT g_wmTaskbarCreated = 0;
 static BOOL g_trayInitialized = FALSE;
 static volatile LONG g_flushBusy = 0;
 
-typedef struct _FlushThreadParam {
+typedef struct _FlushThreadParam
+{
     HWND hwnd;
     DWORD flags;
     BOOL interactive;
@@ -38,7 +39,8 @@ static DWORD WINAPI FlushWorkerThread(LPVOID lpParam)
 
     if (!p)
     {
-        if (res) free(res);
+        if (res)
+            free(res);
         InterlockedExchange(&g_flushBusy, 0);
         return 0;
     }
@@ -67,7 +69,8 @@ static DWORD WINAPI FlushWorkerThread(LPVOID lpParam)
 
     if (!IsWindow(p->hwnd) || !PostMessageW(p->hwnd, WM_APP_FLUSH_DONE, 0, (LPARAM)res))
     {
-        if (res) free(res);
+        if (res)
+            free(res);
         InterlockedExchange(&g_flushBusy, 0);
     }
     free(p);
@@ -119,7 +122,8 @@ static void PerformFlushFlags(HWND hwnd, DWORD flags, BOOL interactive, BOOL fro
     p->whitelist[511] = L'\0';
 
     hBtn = GetDlgItem(hwnd, IDC_BTN_FLUSH);
-    if (hBtn) EnableWindow(hBtn, FALSE);
+    if (hBtn)
+        EnableWindow(hBtn, FALSE);
 
     hThread = CreateThread(NULL, 0, FlushWorkerThread, p, 0, NULL);
     if (hThread)
@@ -128,7 +132,8 @@ static void PerformFlushFlags(HWND hwnd, DWORD flags, BOOL interactive, BOOL fro
     }
     else
     {
-        if (hBtn) EnableWindow(hBtn, TRUE);
+        if (hBtn)
+            EnableWindow(hBtn, TRUE);
         free(p);
         InterlockedExchange(&g_flushBusy, 0);
     }
@@ -303,17 +308,27 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         }
         if (g_cfg.checkUpdates)
         {
-            Updater_StartBackgroundCheck(hwnd);
+            FILETIME ft;
+            ULONGLONG nowSec;
+            GetSystemTimeAsFileTime(&ft);
+            nowSec = (((ULONGLONG)ft.dwHighDateTime << 32) | ft.dwLowDateTime) / 10000000ULL;
+            if (g_cfg.lastUpdateCheckSec == 0 ||
+                (nowSec > g_cfg.lastUpdateCheckSec && (nowSec - g_cfg.lastUpdateCheckSec) >= 86400ULL))
+            {
+                g_cfg.lastUpdateCheckSec = nowSec;
+                SaveAppConfig(&g_cfg);
+                Updater_StartBackgroundCheck(hwnd);
+            }
         }
         return 0;
     }
 
-    case WM_APP_FLUSH_DONE:
-    {
+    case WM_APP_FLUSH_DONE: {
         FlushResult *res = (FlushResult *)lParam;
         MemSnapshot snap;
         HWND hBtn = GetDlgItem(hwnd, IDC_BTN_FLUSH);
-        if (hBtn) EnableWindow(hBtn, TRUE);
+        if (hBtn)
+            EnableWindow(hBtn, TRUE);
 
         if (GetMemorySnapshot(&snap))
         {
@@ -337,7 +352,8 @@ static LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             }
             ShowTrayBalloon(hwnd, L"MemLess", msg);
         }
-        if (res) free(res);
+        if (res)
+            free(res);
         InterlockedExchange(&g_flushBusy, 0);
         return 0;
     }

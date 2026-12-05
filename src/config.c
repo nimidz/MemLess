@@ -83,6 +83,7 @@ void ResetAppConfigDefaults(AppConfig *cfg)
     cfg->confirmBeforeClean = FALSE;
     cfg->pauseOnFullscreen = TRUE;
     cfg->checkUpdates = TRUE;
+    cfg->lastUpdateCheckSec = 0;
 
     cfg->hotkeyEnabled = FALSE;
     cfg->hotkeyCode = MAKEWORD('F', HOTKEYF_CONTROL | HOTKEYF_ALT);
@@ -144,6 +145,11 @@ void LoadAppConfig(AppConfig *cfg)
     cfg->confirmBeforeClean = GetPrivateProfileIntW(L"General", L"ConfirmClean", def.confirmBeforeClean, ini) != 0;
     cfg->pauseOnFullscreen = GetPrivateProfileIntW(L"General", L"PauseOnFullscreen", def.pauseOnFullscreen, ini) != 0;
     cfg->checkUpdates = GetPrivateProfileIntW(L"General", L"CheckUpdates", def.checkUpdates, ini) != 0;
+    {
+        WCHAR tsBuf[32] = {0};
+        GetPrivateProfileStringW(L"General", L"LastUpdateCheck", L"0", tsBuf, 32, ini);
+        cfg->lastUpdateCheckSec = _wcstoui64(tsBuf, NULL, 10);
+    }
 
     cfg->hotkeyEnabled = GetPrivateProfileIntW(L"General", L"HotkeyEnabled", def.hotkeyEnabled, ini) != 0;
     cfg->hotkeyCode = (DWORD)GetPrivateProfileIntW(L"General", L"HotkeyCode", (INT)def.hotkeyCode, ini);
@@ -203,6 +209,12 @@ void SaveAppConfig(const AppConfig *cfg)
     WriteIntIni(L"General", L"ConfirmClean", cfg->confirmBeforeClean ? 1 : 0, ini);
     WriteIntIni(L"General", L"PauseOnFullscreen", cfg->pauseOnFullscreen ? 1 : 0, ini);
     WriteIntIni(L"General", L"CheckUpdates", cfg->checkUpdates ? 1 : 0, ini);
+    {
+        WCHAR tsBuf[32];
+        _snwprintf(tsBuf, 32, L"%llu", cfg->lastUpdateCheckSec);
+        tsBuf[31] = L'\0';
+        WritePrivateProfileStringW(L"General", L"LastUpdateCheck", tsBuf, ini);
+    }
     WriteIntIni(L"General", L"HotkeyEnabled", cfg->hotkeyEnabled ? 1 : 0, ini);
     WriteIntIni(L"General", L"HotkeyCode", cfg->hotkeyCode, ini);
     WriteIntIni(L"General", L"AutoRefreshProcesses", cfg->autoRefreshProcesses ? 1 : 0, ini);
